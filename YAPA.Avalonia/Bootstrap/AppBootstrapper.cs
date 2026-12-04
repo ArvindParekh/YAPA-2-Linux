@@ -44,7 +44,8 @@ public sealed class AppBootstrapper : IDisposable
         services.AddSingleton<IPomodoroEngine, PomodoroEngine>();
         services.AddSingleton<IPomodoroRepository, SqlitePomodoroRepository>();
         services.AddSingleton<Dashboard>();
-        services.AddSingleton<SnapshotService>();
+        services.AddSingleton<SnapshotService>(sp => new SnapshotService(sp.GetRequiredService<IPomodoroEngine>(), sp.GetRequiredService<IClock>(), sp.GetRequiredService<IJson>()));
+        services.AddSingleton<NewDayPrompt>();
 
         // ── Effects of timer transitions ─────────────────────────────────────
         services.AddSingleton<SoundSettings>();

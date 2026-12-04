@@ -1,5 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -138,13 +139,26 @@ public sealed class AppNavigator : IAppNavigator
     {
         if (_quitting) return;
         _quitting = true;
-        Quitting?.Invoke();
+        Trace.WriteLine("[app] quitting");
+        YAPA.Avalonia.Diagnostics.ShutdownWatchdog.Arm();
+        var clock = Stopwatch.StartNew();
+        // One by one and timed: when quitting is slow, the log says which step it was.
+        foreach (var step in Quitting?.GetInvocationList() ?? [])
+        {
+            var started = clock.ElapsedMilliseconds;
+            try { ((Action)step)(); }
+            catch (Exception e) { Trace.WriteLine($"[app] quitting: {Name(step)} failed: {e.Message}"); }
+            if (clock.ElapsedMilliseconds - started > 100) Trace.WriteLine($"[app] quitting: {Name(step)} took {clock.ElapsedMilliseconds - started} ms");
+        }
         _hub?.Close();
         _assistant?.Close();
         _timer?.Close();
+        Trace.WriteLine($"[app] windows closed {clock.ElapsedMilliseconds} ms after quitting");
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime)
             lifetime.Shutdown();
     }
+
+    private static string Name(Delegate step) => $"{step.Method.DeclaringType?.Name}.{step.Method.Name}";
 
     public TimerWindowBase EnsureTimer()
     {

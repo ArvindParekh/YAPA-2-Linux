@@ -66,6 +66,8 @@ public partial class App : Application
         if (!startHidden) navigator.ShowTimer();
 
         snapshots.Restore(resume: startup.Commands.Contains(AppCommand.Start));
+        // Last session on an earlier day: whether to continue it is the user's call.
+        bs.Resolve<NewDayPrompt>().AskIfWaiting();
         // Start after a resumed snapshot is a harmless no-op, so the list can run as is.
         var startupCommands = startup.Commands.Where(c => c is not AppCommand.Hide).ToList();
         if (startupCommands.Count > 0) commands.Execute(startupCommands);
@@ -91,8 +93,12 @@ public partial class App : Application
         desktop.ShutdownRequested += (_, _) => snapshots.Save();
         desktop.Exit += (_, _) =>
         {
+            // Quit armed it already; a session end or SIGTERM gets here without Quit.
+            YAPA.Avalonia.Diagnostics.ShutdownWatchdog.Arm();
             Trace.WriteLine("[app] exiting");
+            var clock = Stopwatch.StartNew();
             bs.Dispose();
+            Trace.WriteLine($"[app] services stopped in {clock.ElapsedMilliseconds} ms");
         };
 
         base.OnFrameworkInitializationCompleted();
