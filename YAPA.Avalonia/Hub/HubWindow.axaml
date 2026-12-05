@@ -6,6 +6,7 @@
         xmlns:j="using:YAPA.Avalonia.Journal"
         xmlns:st="using:YAPA.Avalonia.Statistics"
         xmlns:h="using:YAPA.Avalonia.Hub"
+        xmlns:t="using:YAPA.Avalonia.Themes"
         x:Class="YAPA.Avalonia.Hub.HubWindow"
         x:DataType="h:HubWindow"
         Title="YAPA"
@@ -99,61 +100,22 @@
         <!-- ── Appearance ────────────────────────────────────────────────── -->
         <DataTemplate DataType="s:AppearancePageViewModel">
             <StackPanel>
-                <!-- The Studio card, as it will look: drawn from the same tokens, on a stand-in for the desktop. -->
-                <Border CornerRadius="14" ClipToBounds="True" MinHeight="150" Margin="0,0,0,26" IsVisible="{Binding IsStudio}"
-                        BorderBrush="{DynamicResource Hairline}" BorderThickness="1">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                            <GradientStop Offset="0" Color="#FF3A1838" />
-                            <GradientStop Offset="0.55" Color="#FF5C1F45" />
-                            <GradientStop Offset="1" Color="#FF8E3A3A" />
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <Border Width="280" CornerRadius="18" BorderThickness="1" Opacity="{Binding PreviewOpacity}"
-                            HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#1FFFFFFF"
-                            BoxShadow="0 10 28 -6 #A0000000">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                                <GradientStop Offset="0" Color="#FF1A1A1E" />
-                                <GradientStop Offset="1" Color="#FF111114" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <!-- The Studio card as it lays out: state and cycle, the forecast, the time, the note. -->
-                        <Panel>
-                            <StackPanel Margin="16,12,12,16">
-                                <Grid ColumnDefinitions="*,Auto" Height="22">
-                                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-                                        <Ellipse Width="7" Height="7" Fill="{StaticResource Focus}" VerticalAlignment="Center" />
-                                        <TextBlock Text="Work" FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource Text1}"
-                                                   IsVisible="{Binding ShowStatusText}" VerticalAlignment="Center" />
-                                        <TextBlock Text="2/4" FontFamily="{StaticResource MonoFont}" FontSize="11.5" Foreground="{StaticResource Text3}"
-                                                   VerticalAlignment="Center" Margin="1,1,0,0" />
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="1" Text="goal by 18:40" FontSize="12" Foreground="{StaticResource Text3}"
-                                               VerticalAlignment="Center" Margin="12,0,4,0" />
-                                </Grid>
-                                <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
-                                    <TextBlock Text="{Binding PreviewTime}" FontFamily="{StaticResource UiFont}" FontSize="48" FontWeight="Light"
-                                               FontFeatures="+tnum" LetterSpacing="-1.5" Foreground="{StaticResource Text1}" VerticalAlignment="Center" Margin="-2,-4,0,0" />
-                                    <Border Grid.Column="1" Width="38" Height="38" CornerRadius="19" Background="{StaticResource Text1}" VerticalAlignment="Center">
-                                        <Path Width="11" Height="13" Stretch="Uniform" Fill="{StaticResource Canvas}"
-                                              Data="M 0 0 H 4 V 14 H 0 Z M 7 0 H 11 V 14 H 7 Z" />
-                                    </Border>
-                                </Grid>
-                                <TextBlock Text="{Binding PreviewNote}" IsVisible="{Binding HasPreviewNote}" FontSize="12.5" LineHeight="17"
-                                           Foreground="{StaticResource Text2}" TextWrapping="Wrap" Margin="0,3,24,0" />
-                            </StackPanel>
-                            <Panel IsVisible="{Binding ShowProgress}">
-                                <Border VerticalAlignment="Bottom" Height="2" Margin="18,0,18,7" CornerRadius="1" Background="#12FFFFFF" />
-                                <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Height="2" Margin="18,0,0,7" Width="96"
-                                        CornerRadius="1" Background="{StaticResource Focus}" />
-                            </Panel>
-                        </Panel>
-                    </Border>
+                <!-- The theme being worn, drawn by its own face on a stand-in for the desktop, with its name and what it is. -->
+                <Border CornerRadius="14" ClipToBounds="True" Height="210" Margin="0,0,0,26" IsVisible="{Binding IsThemed}"
+                        BorderBrush="{DynamicResource Hairline}" BorderThickness="1" Background="{StaticResource Wallpaper}">
+                    <Grid RowDefinitions="*,Auto">
+                        <t:ThemePreview TimerTheme="{Binding CurrentTheme}" Palette="{Binding CurrentPalette}" Note="{Binding PreviewNote}"
+                                        HideSeconds="{Binding HideSecondsPreview}" Opacity="{Binding PreviewOpacity}" Margin="0,12,0,0"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center" MaxHeight="160" />
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="16,0,16,12">
+                            <TextBlock Text="{Binding ThemeCaption}" FontSize="13" FontWeight="SemiBold" Foreground="#F2FFFFFF" />
+                            <TextBlock Text="{Binding ThemeDescription}" FontSize="12.5" Foreground="#B3FFFFFF" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
                 </Border>
 
                 <!-- What the classic timer will look like, on a stand-in for the desktop. -->
-                <Border CornerRadius="14" ClipToBounds="True" Height="150" Margin="0,0,0,26" IsVisible="{Binding !IsStudio}"
+                <Border CornerRadius="14" ClipToBounds="True" Height="150" Margin="0,0,0,26" IsVisible="{Binding !IsThemed}"
                         BorderBrush="{DynamicResource Hairline}" BorderThickness="1">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
@@ -181,8 +143,76 @@
                     </Border>
                 </Border>
 
-                <TextBlock Classes="group" Text="Looks" IsVisible="{Binding !IsStudio}" />
-                <Border Classes="card" Padding="14,14,14,10" IsVisible="{Binding !IsStudio}">
+                <!-- Every theme, by layout. A click puts it on; the timer changes in place. -->
+                <TextBlock Classes="group" Text="Themes" />
+                <Border Classes="card" Padding="16,14,4,4">
+                    <ItemsControl ItemsSource="{Binding ThemeSections}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="s:ThemeSection">
+                                <StackPanel Margin="0,0,0,6">
+                                    <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource InkMuted}"
+                                               LetterSpacing="0.4" Margin="2,2,0,10" />
+                                    <ItemsControl ItemsSource="{Binding Tiles}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="s:ThemeTile">
+                                                <Button Classes="theme-tile" Classes.current="{Binding IsCurrent}"
+                                                        Command="{Binding $parent[ItemsControl;1].((s:AppearancePageViewModel)DataContext).ChooseThemeCommand}"
+                                                        CommandParameter="{Binding}" ToolTip.Tip="{Binding Description}">
+                                                    <StackPanel>
+                                                        <Border Classes="frame">
+                                                            <t:ThemePreview TimerTheme="{Binding Theme}" Margin="8" />
+                                                        </Border>
+                                                        <TextBlock Classes="tile-name" Text="{Binding Name}" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+
+                <!-- Any palette on any themed design: Halo in Nord, the terminal in Paper. -->
+                <TextBlock Classes="group" Text="Colours" IsVisible="{Binding IsThemed}" />
+                <Border Classes="card" Padding="16,14,8,8" IsVisible="{Binding IsThemed}">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Palettes}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="s:PaletteChip">
+                                    <Button Classes="palette-chip" Classes.current="{Binding IsCurrent}" ToolTip.Tip="{Binding Name}"
+                                            Command="{Binding $parent[ItemsControl].((s:AppearancePageViewModel)DataContext).ChoosePaletteCommand}"
+                                            CommandParameter="{Binding}">
+                                        <Panel>
+                                            <!-- The theme's own: a ring split in two, for "whatever it came with". -->
+                                            <Border IsVisible="{Binding IsOwn}" Width="26" Height="26" CornerRadius="13" BorderBrush="#66FFFFFF" BorderThickness="1.5">
+                                                <Path Data="M 4 22 L 22 4" Stroke="#66FFFFFF" StrokeThickness="1.5" Width="26" Height="26" Stretch="None" />
+                                            </Border>
+                                            <Border IsVisible="{Binding !IsOwn}" Width="26" Height="26" CornerRadius="13" Background="{Binding Surface}"
+                                                    BorderBrush="#33FFFFFF" BorderThickness="1">
+                                                <StackPanel Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Ellipse Width="6" Height="6" Fill="{Binding Accent}" />
+                                                    <Ellipse Width="6" Height="6" Fill="{Binding Text}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Panel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="note" Margin="2,2,0,8" Text="Picking a theme brings its own colours back." />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Classes="group" Text="Looks" IsVisible="{Binding !IsThemed}" />
+                <Border Classes="card" Padding="14,14,14,10" IsVisible="{Binding !IsThemed}">
                     <StackPanel Spacing="10">
                         <ItemsControl ItemsSource="{Binding Looks}">
                             <ItemsControl.ItemsPanel>
@@ -217,9 +247,6 @@
                 <TextBlock Classes="group" Text="Timer" />
                 <Border Classes="card">
                     <StackPanel>
-                        <c:SettingRow Title="Theme" Description="Studio is the card; Classic the original floating digits; Motivational adds a quote">
-                            <ComboBox ItemsSource="{Binding Themes}" SelectedIndex="{Binding ThemeIndex}" Width="170" />
-                        </c:SettingRow>
                         <c:SettingRow Title="Size">
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <Slider Classes="setting" Minimum="120" Maximum="600" Value="{Binding Size}" />
@@ -235,8 +262,8 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock Classes="group" Text="Colour" IsVisible="{Binding !IsStudio}" />
-                <Border Classes="card" IsVisible="{Binding !IsStudio}">
+                <TextBlock Classes="group" Text="Colour" IsVisible="{Binding !IsThemed}" />
+                <Border Classes="card" IsVisible="{Binding !IsThemed}">
                     <StackPanel>
                         <c:SettingRow Title="Text">
                             <StackPanel Orientation="Horizontal" Spacing="10">
@@ -268,8 +295,8 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock Classes="group" Text="Style" IsVisible="{Binding !IsStudio}" />
-                <Border Classes="card" IsVisible="{Binding !IsStudio}">
+                <TextBlock Classes="group" Text="Style" IsVisible="{Binding !IsThemed}" />
+                <Border Classes="card" IsVisible="{Binding !IsThemed}">
                     <StackPanel>
                         <c:SettingRow Title="Digits">
                             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -341,7 +368,7 @@
                         <c:SettingRow Title="Progress line">
                             <ToggleSwitch IsChecked="{Binding ShowProgress}" />
                         </c:SettingRow>
-                        <c:SettingRow Title="Buttons only on hover" Description="Keeps the timer minimal until you point at it" IsVisible="{Binding !IsStudio}">
+                        <c:SettingRow Title="Buttons only on hover" Description="Keeps the timer minimal until you point at it" IsVisible="{Binding !IsThemed}">
                             <ToggleSwitch IsChecked="{Binding ControlsOnHover}" />
                         </c:SettingRow>
                         <c:SettingRow Title="Pulse when an interval ends">

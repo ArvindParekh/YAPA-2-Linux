@@ -1,0 +1,21 @@
+<w:TimerWindowBase xmlns="https://github.com/avaloniaui"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:w="using:YAPA.Avalonia.Windows"
+                   x:Class="YAPA.Avalonia.Windows.ThemedTimerWindow"
+                   x:Name="Root"
+                   Classes="transparent"
+                   TextOptions.TextRenderingMode="Antialias"
+                   Width="312" Height="132">
+
+    <!--
+      The window every palette-dressed theme shares (all but Classic and Motivational). It holds one
+      face (Themes/Faces) in a transparent margin that leaves room for the face's shadow; clicks in
+      the margin go through to whatever is underneath. The face is laid out at its design size and
+      scaled with the Size setting; the window's height follows what the face holds.
+    -->
+    <Viewbox Stretch="Uniform">
+        <Panel x:Name="Page">
+            <ContentControl x:Name="Host" Margin="16" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        </Panel>
+    </Viewbox>
+</w:TimerWindowBase>

@@ -112,6 +112,31 @@ public sealed record Swatch(string Value, IBrush Brush, bool IsAuto);
 
 public sealed record LookChip(string Name, string Description, bool BuiltIn, bool IsCurrent);
 
+/// <summary>A theme in the gallery.</summary>
+public sealed partial class ThemeTile(YAPA.Avalonia.Themes.TimerTheme theme) : ObservableObject
+{
+    public YAPA.Avalonia.Themes.TimerTheme Theme { get; } = theme;
+    public string Name => Theme.Name;
+    public string Description => Theme.Description;
+    [ObservableProperty] private bool _isCurrent;
+}
+
+/// <summary>The gallery's themes for one layout ("Rings"), under a heading.</summary>
+public sealed record ThemeSection(string Title, IReadOnlyList<ThemeTile> Tiles);
+
+/// <summary>A palette to put on the theme: its surface, with the accent and the text as two dots.</summary>
+public sealed partial class PaletteChip(string key, string name, IBrush surface, IBrush accent, IBrush text) : ObservableObject
+{
+    /// <summary>"" for the theme's own palette.</summary>
+    public string Key { get; } = key;
+    public string Name { get; } = name;
+    public IBrush Surface { get; } = surface;
+    public IBrush Accent { get; } = accent;
+    public IBrush Text { get; } = text;
+    public bool IsOwn => Key.Length == 0;
+    [ObservableProperty] private bool _isCurrent;
+}
+
 public sealed class AppearancePageViewModel : SettingsPageViewModel
 {
     private readonly AvaloniaYapaThemeSettings s;
@@ -127,6 +152,23 @@ public sealed class AppearancePageViewModel : SettingsPageViewModel
         _looks = looks;
         _texts = texts;
         if (_looks != null) _looks.Changed += RefreshLooks;
+        themes.PropertyChanged += OnThemeChanged;
+        ThemeSections = YAPA.Avalonia.Themes.TimerThemes.All
+            .GroupBy(t => t.LayoutName)
+            .Select(g => new ThemeSection(g.Key, g.Select(t => new ThemeTile(t)).ToList()))
+            .ToList();
+        Palettes = [new PaletteChip("", "The theme's own", Brushes.Transparent, Brushes.Transparent, Brushes.Transparent),
+            .. YAPA.Avalonia.Themes.TimerPalettes.All.Select(p => new PaletteChip(p.Key, p.Name,
+                p.CustomSurface?.Invoke() ?? new SolidColorBrush(p.SurfaceTop), new SolidColorBrush(p.Focus), new SolidColorBrush(p.Text1)))];
+        ChooseThemeCommand = new CommunityToolkit.Mvvm.Input.RelayCommand<ThemeTile>(tile =>
+        {
+            if (tile != null) themes.Choose(tile.Theme);
+        });
+        ChoosePaletteCommand = new CommunityToolkit.Mvvm.Input.RelayCommand<PaletteChip>(chip =>
+        {
+            if (chip != null) themes.Palette = chip.Key;
+        });
+        MarkCurrent();
         ApplyLookCommand = new CommunityToolkit.Mvvm.Input.RelayCommand<string>(name =>
         {
             if (name != null && _looks?.Find(name) is { } look) { _looks.Apply(look); Refresh(); RefreshLooks(); }
@@ -175,6 +217,43 @@ public sealed class AppearancePageViewModel : SettingsPageViewModel
     public void Detach()
     {
         if (_looks != null) _looks.Changed -= RefreshLooks;
+        themes.PropertyChanged -= OnThemeChanged;
+    }
+
+    // ── Themes and palettes ──────────────────────────────────────────────
+    public IReadOnlyList<ThemeSection> ThemeSections { get; }
+    public IReadOnlyList<PaletteChip> Palettes { get; }
+    public CommunityToolkit.Mvvm.Input.IRelayCommand<ThemeTile> ChooseThemeCommand { get; }
+    public CommunityToolkit.Mvvm.Input.IRelayCommand<PaletteChip> ChoosePaletteCommand { get; }
+
+    public YAPA.Avalonia.Themes.TimerTheme CurrentTheme => themes.Theme;
+
+    /// <summary>The palette put on the theme, for the preview; null when it wears its own.</summary>
+    public YAPA.Avalonia.Themes.TimerPalette? CurrentPalette => YAPA.Avalonia.Themes.TimerPalettes.Find(themes.Palette);
+
+    public string ThemeCaption => CurrentTheme.Name + (CurrentPalette is { } p ? " in " + p.Name : "");
+    public string ThemeDescription => CurrentTheme.Description;
+
+    // The theme can change from elsewhere (T on the timer, the command bar, Ask YAPA) while the page is open.
+    private void OnThemeChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is not (nameof(AvaloniaThemeSettings.ActiveTheme) or nameof(AvaloniaThemeSettings.Palette))) return;
+        MarkCurrent();
+        Changed(nameof(CurrentTheme));
+        Changed(nameof(CurrentPalette));
+        Changed(nameof(ThemeCaption));
+        Changed(nameof(ThemeDescription));
+        Changed(nameof(IsThemed));
+        Changed(nameof(NoteHint));
+    }
+
+    private void MarkCurrent()
+    {
+        var theme = themes.Theme;
+        foreach (var section in ThemeSections)
+            foreach (var tile in section.Tiles) tile.IsCurrent = tile.Theme.Key == theme.Key;
+        var palette = themes.Palette;
+        foreach (var chip in Palettes) chip.IsCurrent = chip.Key == palette;
     }
 
     // ── Digits, progress, backdrop ───────────────────────────────────────
@@ -250,7 +329,7 @@ public sealed class AppearancePageViewModel : SettingsPageViewModel
     public string PreviewNote => Note.Trim();
     public bool HasPreviewNote => PreviewNote.Length > 0;
 
-    public string NoteHint => (IsStudio ? "Shown under the time, in full. " : "Shown after the status. ") + "Live: " + string.Join(" ", TimerTexts.Placeholders.Take(6).Select(p => p.Token)) + " …";
+    public string NoteHint => (IsThemed ? "Shown under the time, in full (the capsule has no room for one). " : "Shown after the status. ") + "Live: " + string.Join(" ", TimerTexts.Placeholders.Take(6).Select(p => p.Token)) + " …";
 
     public override string Title => "Appearance";
     public override string Subtitle => "How the timer looks on your desktop.";
@@ -266,6 +345,7 @@ public sealed class AppearancePageViewModel : SettingsPageViewModel
     public double PreviewShadowOpacity => s.ShadowOpacity;
     public double PreviewOpacity => Math.Clamp(s.ClockOpacity, 0.2, 1);
     public string PreviewTime => s.HideSeconds ? "24" : "24:59";
+    public bool HideSecondsPreview => s.HideSeconds;
     /// <summary>The preview grows and shrinks with the size slider, within its frame.</summary>
     public double PreviewDigits => Math.Clamp(s.Width / 200.0 * 58, 34, 76);
 
@@ -274,7 +354,8 @@ public sealed class AppearancePageViewModel : SettingsPageViewModel
         base.OnPropertyChanged(e);
         if (e.PropertyName is nameof(PreviewText) or nameof(PreviewShadow) or nameof(PreviewShadowOpacity) or nameof(PreviewOpacity)
             or nameof(PreviewTime) or nameof(PreviewDigits) or nameof(PreviewProgress) or nameof(PreviewWeight) or nameof(PreviewFamily)
-            or nameof(PreviewBackdrop) or nameof(Looks)) return;
+            or nameof(PreviewBackdrop) or nameof(Looks) or nameof(HideSecondsPreview)) return;
+        OnPropertyChanged(nameof(HideSecondsPreview));
         OnPropertyChanged(nameof(PreviewProgress));
         OnPropertyChanged(nameof(PreviewWeight));
         OnPropertyChanged(nameof(PreviewFamily));
@@ -291,21 +372,11 @@ public sealed class AppearancePageViewModel : SettingsPageViewModel
     public string OpacityText => $"{s.ClockOpacity:P0}";
     public string ShadowText => $"{s.ShadowOpacity:P0}";
 
-    public IReadOnlyList<string> Themes { get; } = ["Studio", "Classic", "Motivational"];
-
     /// <summary>
-    /// The Studio card draws from the design system: looks, colours, digit styles and the
-    /// backdrop are the classic timer's, so the page shows them only for that one.
+    /// The themed designs draw from their palettes: looks, colours, digit styles and the backdrop are
+    /// the classic timer's (and the motivational one's), so the page shows them only for those.
     /// </summary>
-    public bool IsStudio => themes.ActiveTheme == AppNavigator.StudioTheme;
-
-    private static readonly string[] ThemeNames = [AppNavigator.StudioTheme, AppNavigator.ClassicTheme, AppNavigator.MotivationalTheme];
-
-    public int ThemeIndex
-    {
-        get => Math.Max(0, Array.IndexOf(ThemeNames, themes.ActiveTheme));
-        set { themes.ActiveTheme = ThemeNames[Math.Clamp(value, 0, ThemeNames.Length - 1)]; Changed(); Changed(nameof(IsStudio)); Changed(nameof(NoteHint)); }
-    }
+    public bool IsThemed => themes.Theme.IsThemed;
 
     public IReadOnlyList<string> TextColors { get; } =
         ["#FFFFFFFF", "#FFFF6347", "#FFFF0000", "#FFFFA500", "#FFFFD700", "#FF7CFC00", "#FF00CED1", "#FF1E90FF", "#FFEE82EE", "#FF000000"];
@@ -427,6 +498,7 @@ public sealed partial class AboutPageViewModel : SettingsPageViewModel
         new("Esc", "Stop: abandon the pomodoro, or end the break"),
         new("S", "Skip the break"),
         new("L", "Take the long break now"),
+        new("T", "Next theme (Shift T goes back)"),
         new("/", "The command bar: any action, or ask YAPA (double-click works too)"),
         new("Ctrl D", "Today"),
         new("Ctrl ,", "Settings"),

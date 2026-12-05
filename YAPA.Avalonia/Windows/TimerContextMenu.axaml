@@ -31,6 +31,8 @@
     </MenuItem>
     <MenuItem Header="{Binding BackOnRecordText}" Command="{Binding BackOnRecordCommand}" IsVisible="{Binding IsOffRecord}" />
     <MenuItem Header="Insights…" Command="{Binding OpenStatisticsCommand}" InputGesture="Ctrl+I" />
+    <MenuItem Header="Next theme" Click="OnNextThemeClick" InputGesture="T" />
+    <MenuItem Header="Themes…" Click="OnThemesClick" />
     <MenuItem Header="Settings…" Command="{Binding OpenSettingsCommand}" InputGesture="Ctrl+OemComma" />
     <Separator />
     <MenuItem Header="Hide to tray" Command="{Binding HideToTrayCommand}" InputGesture="Ctrl+H" />

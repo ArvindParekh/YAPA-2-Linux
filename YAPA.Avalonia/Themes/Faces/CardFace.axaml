@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:t="using:YAPA.Avalonia.Themes"
+             xmlns:tc="using:YAPA.Avalonia.Themes.Controls"
+             x:Class="YAPA.Avalonia.Themes.Faces.CardFace"
+             x:DataType="t:TimerFace"
+             Width="280">
+
+    <!--
+      The card (Studio and its siblings): each thing where there's room for it.
+        Status line: the state's dot and word with the count on the left; when the day's goal will
+                     be reached on the right (the window's buttons take its place on hover).
+        Time row:    the time, and one round button for what's next; skip and stop on hover.
+        Note:        the user's own words, on a line of their own, always in full.
+        Progress:    a hairline along the bottom in the state's colour.
+    -->
+    <Border Background="{Binding Surface}" BorderBrush="{DynamicResource TBorder}" BorderThickness="1"
+            CornerRadius="{DynamicResource TRadius}" BoxShadow="{DynamicResource TShadow}" ClipToBounds="False">
+        <Panel>
+            <Border Background="{DynamicResource TSheen}" CornerRadius="{DynamicResource TRadius}" IsHitTestVisible="False" />
+            <StackPanel Margin="16,12,12,16">
+                <Grid ColumnDefinitions="*,Auto" Height="22">
+                    <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Fill="{Binding StateBrush}" VerticalAlignment="Center" />
+                        <TextBlock Classes="face-state" Text="{Binding StateWord}" IsVisible="{Binding ShowStatus}" VerticalAlignment="Center" />
+                        <TextBlock Classes="face-meta" Text="{Binding LeftCountText}" VerticalAlignment="Center" Margin="1,1,0,0" />
+                    </StackPanel>
+                    <Panel Grid.Column="1">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                    Classes="calm" Classes.hidden="{Binding Hovering}" Margin="12,0,4,0">
+                            <TextBlock Classes="face-meta" Text="{Binding RightCountText}" IsVisible="{Binding HasRightCount}" VerticalAlignment="Center" Margin="0,1,0,0" />
+                            <TextBlock Classes="face-prose" Text="{Binding ForecastText}" IsVisible="{Binding HasForecast}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="1" Classes="reveal" Classes.shown="{Binding Hovering}"
+                                    HorizontalAlignment="Right" Margin="0,-3,-4,0">
+                            <Button x:Name="MenuButton" Classes="face-icon small" Command="{Binding MenuCommand}"
+                                    CommandParameter="{Binding RelativeSource={RelativeSource Self}}" AutomationProperties.Name="Actions">
+                                <Path Classes="filled" Width="12" Height="3"
+                                      Data="M 1.5 0 A 1.5 1.5 0 1 1 1.5 3 A 1.5 1.5 0 1 1 1.5 0 Z M 6 0 A 1.5 1.5 0 1 1 6 3 A 1.5 1.5 0 1 1 6 0 Z M 10.5 0 A 1.5 1.5 0 1 1 10.5 3 A 1.5 1.5 0 1 1 10.5 0 Z" />
+                            </Button>
+                            <Button Classes="face-icon small" Command="{Binding MinimizeCommand}" AutomationProperties.Name="Minimize">
+                                <Border Classes="bar" Width="9" Height="1.6" CornerRadius="1" />
+                            </Button>
+                            <Button Classes="face-icon small" Command="{Binding QuitCommand}" AutomationProperties.Name="Quit">
+                                <Path Width="8" Height="8" Data="M 5 5 L 19 19 M 19 5 L 5 19" />
+                            </Button>
+                        </StackPanel>
+                    </Panel>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0">
+                    <tc:TabularText Classes="digits" Classes.overrun="{Binding IsOverrun}" Text="{Binding TimeDisplay}"
+                                    VerticalAlignment="Center" HorizontalAlignment="Left" Margin="-2,-4,0,0" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="2" Classes="reveal" Classes.shown="{Binding Hovering}">
+                            <Button Classes="face-icon" Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}" AutomationProperties.Name="Skip">
+                                <Path Width="12" Height="12" Data="M 5 5 L 14 12 L 5 19 Z M 19 5 V 19" />
+                            </Button>
+                            <Button Classes="face-icon" Command="{Binding StopCommand}" IsVisible="{Binding CanStop}" AutomationProperties.Name="Stop">
+                                <Path Width="11" Height="11" Data="M 6 6 H 18 V 18 H 6 Z" />
+                            </Button>
+                        </StackPanel>
+                        <Button Classes="face-go" Command="{Binding StartCommand}" IsVisible="{Binding CanStart}" AutomationProperties.Name="Start">
+                            <Path Width="13" Height="14" Margin="3,0,0,0" Data="M 0 0 L 12 7 L 0 14 Z" />
+                        </Button>
+                        <Button Classes="face-go" Command="{Binding PauseCommand}" IsVisible="{Binding CanPause}" AutomationProperties.Name="Pause">
+                            <Path Width="11" Height="13" Data="M 0 0 H 4 V 14 H 0 Z M 7 0 H 11 V 14 H 7 Z" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Classes="face-note" Text="{Binding NoteText}" IsVisible="{Binding HasNote}" Margin="0,3,24,0" />
+            </StackPanel>
+
+            <Panel IsVisible="{Binding ShowProgress}">
+                <Border VerticalAlignment="Bottom" Height="2" Margin="18,0,18,7" CornerRadius="1" Background="{DynamicResource TTrack}" />
+                <tc:Wash VerticalAlignment="Bottom" Height="2" Margin="18,0,18,7" Radius="1" Progress="{Binding Progress}" Fill="{Binding StateBrush}" />
+            </Panel>
+
+            <Border Classes="face-glow" Classes.on="{Binding IsAlerting}" Classes.still="{Binding Still}" Margin="-1"
+                    CornerRadius="{DynamicResource TRadius}" BorderBrush="{Binding StateBrush}" />
+        </Panel>
+    </Border>
+</UserControl>

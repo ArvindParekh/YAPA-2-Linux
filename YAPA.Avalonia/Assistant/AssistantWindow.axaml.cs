@@ -322,7 +322,8 @@ public partial class AssistantWindow : Window
         {
             var canAsk = _vm.ShowPrompt;
             var query = Slashed ? input[1..] : input;
-            var actions = PaletteActions.Build(timer, navigator, navigator.IsTimerShowing);
+            var actions = PaletteActions.Build(timer, navigator, navigator.IsTimerShowing,
+                App.Bootstrapper?.Resolve<YAPA.Avalonia.Specifics.AvaloniaThemeSettings>());
             var typed = query.Trim().Length > 0;
             IReadOnlyList<PaletteCommand> commands = typed
                 ? CommandPalette.Rank(query, actions, canAsk && !Slashed ? AskTyped : null)

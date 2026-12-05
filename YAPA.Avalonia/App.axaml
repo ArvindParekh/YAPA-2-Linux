@@ -8,6 +8,13 @@
         <FontFamily x:Key="TimerFont">avares://Avalonia.Fonts.Inter/Assets#Inter</FontFamily>
         <FontFamily x:Key="UiFont">avares://YAPA.Avalonia/Assets/Fonts/Geist#Geist</FontFamily>
         <FontFamily x:Key="MonoFont">avares://YAPA.Avalonia/Assets/Fonts/GeistMono#Geist Mono</FontFamily>
+        <!-- The timer themes' type (Themes/TimerTheme.cs). All OFL, licences beside the files. -->
+        <FontFamily x:Key="SerifFont">avares://YAPA.Avalonia/Assets/Fonts/InstrumentSerif#Instrument Serif</FontFamily>
+        <FontFamily x:Key="PixelFont">avares://YAPA.Avalonia/Assets/Fonts/GeistPixel#Geist Pixel</FontFamily>
+        <FontFamily x:Key="JetBrainsFont">avares://YAPA.Avalonia/Assets/Fonts/JetBrainsMono#JetBrains Mono</FontFamily>
+        <FontFamily x:Key="PosterFont">avares://YAPA.Avalonia/Assets/Fonts/BigShoulders#Big Shoulders</FontFamily>
+        <FontFamily x:Key="GrotesqueFont">avares://YAPA.Avalonia/Assets/Fonts/Bricolage#Bricolage Grotesque</FontFamily>
+        <FontFamily x:Key="DMMonoFont">avares://YAPA.Avalonia/Assets/Fonts/DMMono#DM Mono</FontFamily>
     </Application.Resources>
 
     <Application.Styles>
@@ -21,6 +28,8 @@
         <StyleInclude Source="avares://YAPA.Avalonia/Windows/TimerStyles.axaml" />
         <!-- The design system: tokens and components the redesigned surfaces are built from. -->
         <StyleInclude Source="avares://YAPA.Avalonia/Design/Theme.axaml" />
+        <!-- What the themed timer faces share: buttons, words, the reveal on hover, the end-of-interval glow. -->
+        <StyleInclude Source="avares://YAPA.Avalonia/Themes/Faces/FaceStyles.axaml" />
 
         <!-- Timer windows draw everything themselves: strip Fluent's window chrome. -->
         <Style Selector="Window.transparent">

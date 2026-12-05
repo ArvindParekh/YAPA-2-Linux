@@ -13,9 +13,9 @@ namespace YAPA.Avalonia.Services;
 
 public sealed class AppNavigator : IAppNavigator
 {
-    public const string ClassicTheme = "YAPA 1.0";
-    public const string MotivationalTheme = "Motivational";
-    public const string StudioTheme = "Studio";
+    public const string ClassicTheme = YAPA.Avalonia.Themes.TimerThemes.ClassicStored;
+    public const string MotivationalTheme = YAPA.Avalonia.Themes.TimerThemes.MotivationalStored;
+    public const string StudioTheme = YAPA.Avalonia.Themes.TimerThemes.StudioStored;
 
     private readonly AvaloniaThemeSettings _themeSettings;
     private TimerWindowBase? _timer;
@@ -169,11 +169,11 @@ public sealed class AppNavigator : IAppNavigator
 
     private TimerWindowBase CreateTimer()
     {
-        TimerWindowBase window = _themeSettings.ActiveTheme switch
+        TimerWindowBase window = _themeSettings.Theme.Layout switch
         {
-            MotivationalTheme => new MotivationalWindow(),
-            ClassicTheme => new MainWindow(),
-            _ => new StudioWindow(),
+            YAPA.Avalonia.Themes.FaceLayout.Motivational => new MotivationalWindow(),
+            YAPA.Avalonia.Themes.FaceLayout.Classic => new MainWindow(),
+            _ => new ThemedTimerWindow(),
         };
 
         window.PropertyChanged += (_, e) =>
@@ -193,10 +193,20 @@ public sealed class AppNavigator : IAppNavigator
 
     private bool _swapping;
 
-    /// <summary>Switching theme swaps the timer window in place, no restart needed.</summary>
+    /// <summary>
+    /// Switching theme swaps the timer window in place, no restart needed. Between two themed designs
+    /// (or a new palette) the window stays and changes its face, so it doesn't blink or move.
+    /// </summary>
     private void OnThemeChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(AvaloniaThemeSettings.ActiveTheme) || _timer == null) return;
+        if (e.PropertyName is not (nameof(AvaloniaThemeSettings.ActiveTheme) or nameof(AvaloniaThemeSettings.Palette)) || _timer == null) return;
+        var theme = _themeSettings.Theme;
+        if (_timer is ThemedTimerWindow themed && theme.IsThemed)
+        {
+            themed.Wear(theme, _themeSettings.EffectivePalette);
+            return;
+        }
+        if (e.PropertyName == nameof(AvaloniaThemeSettings.Palette)) return;
 
         var old = _timer;
         var wasVisible = old.IsVisible;
@@ -204,6 +214,8 @@ public sealed class AppNavigator : IAppNavigator
         try
         {
             _timer = CreateTimer();
+            // The new window takes the old one's corner: switching themes shouldn't move the timer.
+            if (wasVisible) _timer.PlaceLike(old.PixelBounds, old.TransparentInset);
             if (wasVisible) _timer.Show();
             old.Close();
         }

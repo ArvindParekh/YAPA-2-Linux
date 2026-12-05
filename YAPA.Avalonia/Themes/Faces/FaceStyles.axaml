@@ -1,0 +1,203 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:tc="using:YAPA.Avalonia.Themes.Controls">
+
+    <!--
+      What every themed face shares. Faces draw only from the theme's resources (TText1, TButton, …,
+      set by ThemeResources on the face's host), so these styles work for any palette.
+    -->
+
+    <!-- The one button: the next thing to do, round, in the palette's key colour. -->
+    <Style Selector="Button.face-go">
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="CornerRadius" Value="19" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="{DynamicResource TButton}" />
+        <Setter Property="Foreground" Value="{DynamicResource TButtonText}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.face-go:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource TButtonHover}" />
+    </Style>
+    <Style Selector="Button.face-go:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource TButtonHover}" />
+        <Setter Property="Opacity" Value="0.85" />
+    </Style>
+    <Style Selector="Button.face-go Path">
+        <Setter Property="Fill" Value="{DynamicResource TButtonText}" />
+        <Setter Property="Stretch" Value="Uniform" />
+    </Style>
+
+    <!-- Quiet icon buttons: skip, stop, the window's own. -->
+    <Style Selector="Button.face-icon">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TText2}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.face-icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource THover}" />
+        <Setter Property="Foreground" Value="{DynamicResource TText1}" />
+    </Style>
+    <Style Selector="Button.face-icon:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource THover}" />
+    </Style>
+    <Style Selector="Button.face-icon.small">
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Button.face-icon Path">
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="StrokeThickness" Value="1.8" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeJoin" Value="Round" />
+        <Setter Property="Stroke" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+    <Style Selector="Button.face-icon Path.filled">
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Fill" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+    <Style Selector="Button.face-icon Border.bar">
+        <Setter Property="Background" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+
+    <!-- A word that is also a button (the terminal's commands). -->
+    <Style Selector="Button.face-word">
+        <Setter Property="Padding" Value="5,1" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource TText2}" />
+        <Setter Property="FontFamily" Value="{DynamicResource TMonoFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.face-word:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource THover}" />
+        <Setter Property="Foreground" Value="{DynamicResource TText1}" />
+    </Style>
+    <Style Selector="Button.face-word.key /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource TText1}" />
+    </Style>
+
+    <!-- What waits for the pointer fades in and out rather than popping. -->
+    <Style Selector=":is(Control).reveal">
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.14" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector=":is(Control).reveal.shown">
+        <Setter Property="Opacity" Value="1" />
+        <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+    <Style Selector=":is(Control).calm">
+        <Setter Property="Transitions">
+            <Transitions>
+                <DoubleTransition Property="Opacity" Duration="0:0:0.14" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector=":is(Control).calm.hidden">
+        <Setter Property="Opacity" Value="0" />
+    </Style>
+
+    <!-- The time. -->
+    <Style Selector="tc|TabularText.digits">
+        <Setter Property="FontFamily" Value="{DynamicResource TDigitFont}" />
+        <Setter Property="FontWeight" Value="{DynamicResource TDigitWeight}" />
+        <Setter Property="FontStyle" Value="{DynamicResource TDigitStyle}" />
+        <Setter Property="FontSize" Value="{DynamicResource TDigitSize}" />
+        <Setter Property="Spacing" Value="{DynamicResource TDigitSpacing}" />
+        <Setter Property="Foreground" Value="{DynamicResource TText1}" />
+    </Style>
+    <Style Selector="tc|TabularText.digits.overrun">
+        <Setter Property="Foreground" Value="{DynamicResource THold}" />
+    </Style>
+
+    <!-- Words. -->
+    <Style Selector="TextBlock.face-state">
+        <Setter Property="FontFamily" Value="{DynamicResource TLabelFont}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource TText1}" />
+    </Style>
+    <Style Selector="TextBlock.face-meta">
+        <Setter Property="FontFamily" Value="{DynamicResource TMonoFont}" />
+        <Setter Property="FontFeatures" Value="+tnum,+zero" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="{DynamicResource TText3}" />
+    </Style>
+    <Style Selector="TextBlock.face-prose">
+        <Setter Property="FontFamily" Value="{DynamicResource TLabelFont}" />
+        <Setter Property="FontFeatures" Value="+tnum" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource TText3}" />
+    </Style>
+    <Style Selector="TextBlock.face-note">
+        <Setter Property="FontFamily" Value="{DynamicResource TLabelFont}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="LineHeight" Value="17" />
+        <Setter Property="Foreground" Value="{DynamicResource TText2}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- The goal's mark: a small flag before its time, so it never reads as a second clock. -->
+    <Style Selector="Path.face-flag">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Height" Value="9" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="Stroke" Value="{DynamicResource TText3}" />
+        <Setter Property="StrokeThickness" Value="1.4" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeJoin" Value="Round" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Data" Value="M 5 21 V 4 M 5 4 H 18 L 15.5 8.5 L 18 13 H 5" />
+    </Style>
+
+    <!-- An interval ended: the edge breathes in the state's colour until it's seen. -->
+    <Style Selector="Border.face-glow">
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.face-glow.on">
+        <Style.Animations>
+            <Animation Duration="0:0:1.1" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.15" /></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Border.face-glow.on.still">
+        <Style.Animations />
+        <Setter Property="Opacity" Value="0.8" />
+    </Style>
+    <!-- Faces without an edge (floating digits) pulse the digits instead. -->
+    <Style Selector=":is(Control).face-pulse.on">
+        <Style.Animations>
+            <Animation Duration="0:0:0.9" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.35" /></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector=":is(Control).face-pulse.on.still">
+        <Style.Animations />
+    </Style>
+</Styles>

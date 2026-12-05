@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:t="using:YAPA.Avalonia.Themes"
+             xmlns:tc="using:YAPA.Avalonia.Themes.Controls"
+             x:Class="YAPA.Avalonia.Themes.Faces.BlocksFace"
+             x:DataType="t:TimerFace"
+             Width="252">
+
+    <!--
+      The colour block: a bold slab with chunky numerals and the interval as a row of ten segments
+      (each a tenth of it; the current one fills as it goes). Under the segments, a dot for each
+      pomodoro of the cycle and the goal's time. The state's word and the counter sit on top, the
+      window's buttons in the counter's place on hover. The key-shaped button is the next step.
+    -->
+    <Border Background="{Binding Surface}" BorderBrush="{DynamicResource TBorder}" BorderThickness="1"
+            CornerRadius="{DynamicResource TRadius}" BoxShadow="{DynamicResource TShadow}">
+        <Panel>
+            <Border Background="{DynamicResource TSheen}" CornerRadius="{DynamicResource TRadius}" IsHitTestVisible="False" />
+            <StackPanel Margin="18,14,14,16">
+                <Grid ColumnDefinitions="*,Auto" Height="22">
+                    <TextBlock Classes="face-state" Text="{Binding StateWord}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Panel Grid.Column="1">
+                        <TextBlock Classes="face-meta calm" Classes.hidden="{Binding Hovering}" Foreground="{DynamicResource TText2}"
+                                   Text="{Binding RightCountText}" IsVisible="{Binding HasRightCount}" VerticalAlignment="Center"
+                                   HorizontalAlignment="Right" Margin="0,1,4,0" />
+                        <StackPanel Orientation="Horizontal" Spacing="0" Classes="reveal" Classes.shown="{Binding Hovering}"
+                                    HorizontalAlignment="Right" Margin="0,-2,-4,0">
+                            <Button Classes="face-icon small" Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}" AutomationProperties.Name="Skip">
+                                <Path Width="9" Height="9" Data="M 5 5 L 14 12 L 5 19 Z M 19 5 V 19" />
+                            </Button>
+                            <Button Classes="face-icon small" Command="{Binding StopCommand}" IsVisible="{Binding CanStop}" AutomationProperties.Name="Stop">
+                                <Path Width="8" Height="8" Data="M 6 6 H 18 V 18 H 6 Z" />
+                            </Button>
+                            <Button x:Name="MenuButton" Classes="face-icon small" Command="{Binding MenuCommand}"
+                                    CommandParameter="{Binding RelativeSource={RelativeSource Self}}" AutomationProperties.Name="Actions">
+                                <Path Classes="filled" Width="12" Height="3"
+                                      Data="M 1.5 0 A 1.5 1.5 0 1 1 1.5 3 A 1.5 1.5 0 1 1 1.5 0 Z M 6 0 A 1.5 1.5 0 1 1 6 3 A 1.5 1.5 0 1 1 6 0 Z M 10.5 0 A 1.5 1.5 0 1 1 10.5 3 A 1.5 1.5 0 1 1 10.5 0 Z" />
+                            </Button>
+                            <Button Classes="face-icon small" Command="{Binding MinimizeCommand}" AutomationProperties.Name="Minimize">
+                                <Border Classes="bar" Width="9" Height="1.6" CornerRadius="1" />
+                            </Button>
+                            <Button Classes="face-icon small" Command="{Binding QuitCommand}" AutomationProperties.Name="Quit">
+                                <Path Width="8" Height="8" Data="M 5 5 L 19 19 M 19 5 L 5 19" />
+                            </Button>
+                        </StackPanel>
+                    </Panel>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-3,0,8,0">
+                        <tc:TabularText Classes="digits" Classes.overrun="{Binding IsOverrun}" Text="{Binding TimeDisplay}" Effect="{Binding DigitEffect}" />
+                    </Viewbox>
+                    <Panel Grid.Column="1" VerticalAlignment="Center">
+                        <Button Classes="face-go" Width="48" Height="48" CornerRadius="14" Command="{Binding StartCommand}"
+                                IsVisible="{Binding CanStart}" AutomationProperties.Name="Start">
+                            <Path Width="15" Height="16" Margin="3,0,0,0" Data="M 0 0 L 12 7 L 0 14 Z" />
+                        </Button>
+                        <Button Classes="face-go" Width="48" Height="48" CornerRadius="14" Command="{Binding PauseCommand}"
+                                IsVisible="{Binding CanPause}" AutomationProperties.Name="Pause">
+                            <Path Width="13" Height="15" Data="M 0 0 H 4 V 14 H 0 Z M 7 0 H 11 V 14 H 7 Z" />
+                        </Button>
+                    </Panel>
+                </Grid>
+
+                <tc:Segments Height="14" Margin="0,10,0,0" Count="10" Gap="4" Radius="4" Progress="{Binding Progress}"
+                             Track="{DynamicResource TTrack}" Fill="{DynamicResource TText1}" IsVisible="{Binding ShowProgress}" />
+
+                <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+                    <tc:Pips Count="{Binding CycleLength}" Value="{Binding CycleIndex}" Size="7"
+                             On="{DynamicResource TText1}" Off="{DynamicResource TTrack}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="face-prose" Foreground="{DynamicResource TText2}" Text="{Binding ForecastText}"
+                               IsVisible="{Binding HasForecast}" VerticalAlignment="Center" />
+                </Grid>
+
+                <TextBlock Classes="face-note" Text="{Binding NoteText}" IsVisible="{Binding HasNote}" Margin="0,10,8,0" />
+            </StackPanel>
+            <Border Classes="face-glow" Classes.on="{Binding IsAlerting}" Classes.still="{Binding Still}" Margin="-1"
+                    CornerRadius="{DynamicResource TRadius}" BorderBrush="{DynamicResource TText1}" BorderThickness="2.5" />
+        </Panel>
+    </Border>
+</UserControl>

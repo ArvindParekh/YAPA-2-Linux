@@ -219,6 +219,32 @@ public class WindowPlacementTests
     [TestMethod]
     public void No_saved_position_uses_the_default()
         => Assert.AreEqual(new PixelPoint(1662, 64), WindowPlacement.Restore(null, Size, [Primary], Primary));
+
+    // A new theme's window, or a face that grew: the drawn timer keeps its corner.
+
+    [TestMethod]
+    public void A_timer_in_the_bottom_right_keeps_its_bottom_right_corner()
+    {
+        var previous = new PixelRect(1640, 900, 260, 120); // drawn edge at 1900, 1020
+        var p = WindowPlacement.Anchored(previous, 0, new PixelSize(312, 160), 16, Primary);
+        Assert.AreEqual(new PixelPoint(1900 + 16 - 312, 1020 + 16 - 160), p);
+    }
+
+    [TestMethod]
+    public void A_timer_in_the_top_left_keeps_its_top_left_corner()
+    {
+        var previous = new PixelRect(100, 80, 312, 132);
+        var p = WindowPlacement.Anchored(previous, 16, new PixelSize(260, 120), 0, Primary);
+        Assert.AreEqual(new PixelPoint(116, 96), p);
+    }
+
+    [TestMethod]
+    public void An_anchored_timer_stays_on_its_work_area()
+    {
+        var previous = new PixelRect(1700, 950, 200, 80);
+        var p = WindowPlacement.Anchored(previous, 0, new PixelSize(400, 1400), 0, Primary);
+        Assert.AreEqual(Primary.Y, p.Y, "too tall for the screen: its top stays on it");
+    }
 }
 
 [TestClass]

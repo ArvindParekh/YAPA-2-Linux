@@ -235,6 +235,11 @@ public abstract class TimerWindowBase : Window
             case Key.L when !ctrl && ViewModel.CanLongBreak:
                 ViewModel.LongBreakCommand.Execute(null);
                 break;
+            case Key.T when !ctrl:
+                // The next theme in the gallery's order (Shift goes back), with its own colours.
+                var themes = App.Bootstrapper!.Resolve<AvaloniaThemeSettings>();
+                themes.Choose(YAPA.Avalonia.Themes.TimerThemes.Next(themes.Theme, e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1));
+                break;
             case Key.Apps:
             case Key.F10 when e.KeyModifiers.HasFlag(KeyModifiers.Shift):
                 OpenActionsMenu(MenuAnchor);
@@ -274,7 +279,19 @@ public abstract class TimerWindowBase : Window
         base.OnOpened(e);
         // Size first: placement clamps against the real size, not the XAML default.
         ApplyCommonAppearance();
-        RestorePosition();
+        if (_placeLike is { } previous)
+        {
+            // Taking over from another theme's window: on the same corner, not this theme's old spot.
+            // Set directly (not MoveTo), so the settle that follows saves it as this theme's place.
+            _placeLike = null;
+            Position = WindowPlacement.Anchored(previous.Bounds, previous.Inset, PixelSize.FromSize(new Size(Width, Height), DesktopScaling),
+                TransparentInset, WorkAreaFor(previous.Bounds));
+        }
+        else
+        {
+            RestorePosition();
+        }
+        _opened = true;
         ApplyBehaviourSettings();
         RefreshControls();
         // Even when the window lands exactly where it was saved, no
@@ -284,6 +301,41 @@ public abstract class TimerWindowBase : Window
         // confirms the move, and saving now would persist a stale value. The
         // PositionChanged that follows the move triggers the settle check.
     }
+
+    private (PixelRect Bounds, int Inset)? _placeLike;
+    private bool _opened;
+
+    /// <summary>The transparent margin around what's drawn (a card's shadow room), in pixels.</summary>
+    public virtual int TransparentInset => 0;
+
+    /// <summary>Where the window is on screen, in pixels.</summary>
+    public PixelRect PixelBounds => new(Position, PixelSize.FromSize(new Size(Width, Height), DesktopScaling));
+
+    /// <summary>Opens where another timer window was (a theme change), on the same corner of the screen.</summary>
+    public void PlaceLike(PixelRect bounds, int inset) => _placeLike = (bounds, inset);
+
+    /// <summary>
+    /// A new size that keeps the timer on its corner: one in the bottom right grows up and to the left.
+    /// Before the window is first placed it only sizes (placement comes after).
+    /// </summary>
+    protected void ResizeAnchored(double width, double height)
+    {
+        if (Math.Abs(width - Width) < 0.5 && Math.Abs(height - Height) < 0.5) return;
+        if (!_opened || !IsVisible)
+        {
+            Width = width;
+            Height = height;
+            return;
+        }
+        var previous = PixelBounds;
+        var inset = TransparentInset;
+        Width = width;
+        Height = height;
+        Position = WindowPlacement.Anchored(previous, inset, PixelSize.FromSize(new Size(width, height), DesktopScaling), inset, WorkAreaFor(previous));
+    }
+
+    private PixelRect WorkAreaFor(PixelRect bounds)
+        => (Screens.ScreenFromBounds(bounds) ?? Screens.Primary)?.WorkingArea ?? default;
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {

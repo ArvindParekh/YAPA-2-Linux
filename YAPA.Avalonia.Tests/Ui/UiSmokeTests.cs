@@ -94,7 +94,7 @@ public class UiSmokeTests
     {
         var engine = App.Bootstrapper!.Resolve<IPomodoroEngine>();
         engine.Reset();
-        var window = new StudioWindow();
+        var window = new ThemedTimerWindow();
         window.Show();
         Render(window, "timer-studio-ready");
         engine.Start();
@@ -102,6 +102,67 @@ public class UiSmokeTests
         engine.Pause();
         Render(window, "timer-studio-paused");
         engine.Stop();
+        window.Close();
+    });
+
+    [TestMethod]
+    public void Every_theme_renders_on_the_live_timer() => OnUi(() =>
+    {
+        var engine = App.Bootstrapper!.Resolve<IPomodoroEngine>();
+        var themes = App.Bootstrapper!.Resolve<YAPA.Avalonia.Specifics.AvaloniaThemeSettings>();
+        engine.Reset();
+        engine.Start();
+        var window = new ThemedTimerWindow();
+        window.Show();
+        try
+        {
+            foreach (var theme in YAPA.Avalonia.Themes.TimerThemes.All)
+            {
+                if (!theme.IsThemed) continue;
+                window.Wear(theme, theme.DefaultPalette);
+                Render(window, "theme-live-" + theme.Key);
+                Assert.IsTrue(window.Width > 100 && window.Height > 50, $"{theme.Name} sized {window.Width}x{window.Height}");
+            }
+        }
+        finally
+        {
+            window.Close();
+            engine.Stop();
+            themes.ResetToDefaults();
+        }
+    });
+
+    /// <summary>Every theme on one sheet, on a wallpaper: for looking at them side by side (YAPA_UI_RENDER_DIR).</summary>
+    [TestMethod]
+    public void Theme_contact_sheet_renders() => OnUi(() =>
+    {
+        var wrap = new WrapPanel { Margin = new Thickness(20) };
+        foreach (var theme in YAPA.Avalonia.Themes.TimerThemes.All)
+        {
+            var tile = new StackPanel { Width = 300, Margin = new Thickness(10) };
+            tile.Children.Add(new YAPA.Avalonia.Themes.ThemePreview
+            {
+                TimerTheme = theme, Height = 190, Note = theme.Key is "paper" or "dawn" or "serif" or "field" ? "Draft the essay intro" : "",
+            });
+            tile.Children.Add(new TextBlock { Text = theme.Name + "  ·  " + theme.LayoutName, Foreground = global::Avalonia.Media.Brushes.White, FontSize = 13 });
+            wrap.Children.Add(tile);
+        }
+        var window = new Window
+        {
+            Width = 1680, Height = 1700, Content = wrap,
+            Background = new global::Avalonia.Media.LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new global::Avalonia.Media.GradientStop(global::Avalonia.Media.Color.Parse("#FF2B3A55"), 0),
+                    new global::Avalonia.Media.GradientStop(global::Avalonia.Media.Color.Parse("#FF5C3A5E"), 0.55),
+                    new global::Avalonia.Media.GradientStop(global::Avalonia.Media.Color.Parse("#FFB7745A"), 1),
+                },
+            },
+        };
+        window.Show();
+        Render(window, "theme-sheet");
         window.Close();
     });
 

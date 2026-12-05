@@ -17,6 +17,7 @@ public static class PaletteActions
     public const string TimerGroup = "Timer";
     public const string GoGroup = "Go to";
     public const string SettingsGroup = "Settings";
+    public const string ThemesGroup = "Themes";
 
     /// <summary>The icons, on a 24-unit grid, drawn as strokes.</summary>
     public static class Icons
@@ -46,7 +47,8 @@ public static class PaletteActions
         public const string Power = "M 12 3.5 V 11 M 7 6.5 A 7.5 7.5 0 1 0 17 6.5";
     }
 
-    public static List<PaletteCommand> Build(TimerViewModel timer, AppNavigator navigator, bool timerShowing)
+    public static List<PaletteCommand> Build(TimerViewModel timer, AppNavigator navigator, bool timerShowing,
+        YAPA.Avalonia.Specifics.AvaloniaThemeSettings? themes = null)
     {
         var list = new List<PaletteCommand>();
         var phase = timer.Phase;
@@ -94,6 +96,22 @@ public static class PaletteActions
         list.Add(new("General", "settings startup tray workspaces language", Icons.Gear, () => navigator.ShowSettings(SettingsPage.General), SettingsGroup));
         list.Add(new("Keyboard shortcuts", "about help keys shortcuts version", Icons.Info, () => navigator.ShowSettings(SettingsPage.About), SettingsGroup));
         list.Add(new("Quit YAPA", "quit exit close", Icons.Power, navigator.Quit, SettingsGroup, "Ctrl Q"));
+
+        // Themes: the next one (T on the timer), the gallery, and each by name ("nord", "halo", "terminal").
+        if (themes != null)
+        {
+            list.Add(new("Next theme", "theme look design switch change cycle skin", Icons.Brush,
+                () => themes.Choose(YAPA.Avalonia.Themes.TimerThemes.Next(themes.Theme)), ThemesGroup, "T"));
+            list.Add(new("Theme gallery", "themes looks designs gallery browse appearance skin", Icons.Brush,
+                () => navigator.ShowSettings(SettingsPage.Appearance), ThemesGroup));
+            foreach (var theme in YAPA.Avalonia.Themes.TimerThemes.All)
+            {
+                if (theme.Key == themes.Theme.Key) continue;
+                var t = theme;
+                var words = $"theme look design wear {t.Key.Replace('-', ' ')} {t.Palette} {t.LayoutName} {t.DefaultPalette.Name} {t.Description}";
+                list.Add(new(t.Name + " theme", words.ToLowerInvariant(), Icons.Brush, () => themes.Choose(t), ThemesGroup));
+            }
+        }
         return list;
     }
 

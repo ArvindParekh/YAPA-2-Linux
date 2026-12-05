@@ -8,7 +8,7 @@ your settings and history.
 
 | Before | After |
 |---|---|
-| Three themes; the classic big-digit timer by default | **Studio**: one card. A status line, the time, one button. Classic and Motivational are still in Appearance. |
+| Three themes; the classic big-digit timer by default | **Studio**: one card. A status line, the time, one button. Since then, 36 designed themes in seven layouts and 28 palettes; Classic and Motivational are still there. |
 | Separate windows for Your day, Statistics and Settings | **One hub window**: a sidebar with *Your time* (Today, Week, Insights) and *Settings*, a breadcrumb, a live mini timer at the foot. |
 | Ask YAPA: a chat panel | **The command bar**: one field that runs any action, and asks YAPA anything else. |
 | Each window with its own palette | **One design system** (`YAPA.Avalonia/Design/Theme.axaml`) that every surface draws from. |
@@ -58,13 +58,29 @@ behaviour stays stock.
 
 ## Surfaces
 
-**Studio timer** (`Windows/StudioWindow`). It is a 296×100 card in a transparent window,
-with a margin that holds the drawn shadow. Mutter draws no shadow on ARGB windows, and an
-X11 input shape lets clicks in the margin through. The layout is drawn at the default
-size and scaled with a `Viewbox`. The status line reads: dot, state, place in the cycle
-(`2/4`), then the user's note or the goal's forecast (`goal by 18:40`), then today's
-count. On hover, the count gives way to ⋯, minimise and quit. When an interval ends, the
-card's edge glows in the state's colour (held still if flashing is turned off).
+**Timer themes** (`Themes/`, `Windows/ThemedTimerWindow`). Studio is now one of 36 designed
+themes, each a *layout* (a face, `Themes/Faces/*Face.axaml`), a *palette* (`TimerPalettes`) and
+a type treatment (`TimerThemes`), tuned together. Seven layouts: the Card (Studio's status line,
+time and round button), the Capsule (a pill, progress as a ring round its button), the Ring (a
+dial: solid, sixty ticks or dots), Floating digits (no plate), the Bar (a slim strip the progress
+fills), Blocks (a colour slab, ten segments, a dot per pomodoro) and the Terminal (a prompt, a
+block cursor, an ASCII bar). Twenty-eight palettes, from Graphite (Studio's) to Paper, Snow,
+Braun, Signal (the surface is the state's colour), Nord, Catppuccin, Rosé Pine, Tokyo Night,
+Gruvbox, Dracula and phosphor screens. Any palette goes on any layout (Appearance → Colours);
+picking a theme brings its own back.
+
+How it fits together: `ThemeResources.Build` turns a theme and palette into the resources a face
+draws from (`TText1`, `TButton`, `TDigitFont`, …), set on the face's host, so a new theme is a
+new dictionary and, if the layout changed, a new face: never a new window. `TimerFace` is
+everything a face shows (the state's word and colour, the time, counts, goal, note, progress),
+live from the timer or a fixed sample for the gallery, so previews are the real faces.
+`TabularText` gives any font tabular digits (Instrument Serif has none). The window keeps a
+transparent margin for the shadow, and an X11 input shape lets clicks there through; it scales
+with the Size setting and its height follows the face. A theme change or a growing face keeps
+the timer on its corner of the screen (`WindowPlacement.Anchored`). `T` on the timer goes to the
+next theme (Shift back); the command bar knows every theme by name; Ask YAPA has
+`appearance.theme` and `appearance.palette`. A contrast test holds every palette to 4.5:1 for
+its text, which is how Mint ended up with dark numerals and Signal with deeper colours.
 
 **Hub** (`Hub/HubWindow`). It is the old Settings window, grown: a 248 px sidebar and a
 content area with its own title bar (no system decorations; drag and double-click on the
@@ -125,4 +141,5 @@ fingerprint, so a change of style rewrites each day once, when it's next opened.
   anyone who prefers them, but they don't draw from the tokens.
 - Settings pages use the retuned `SettingsStyles.axaml` palette, not the new components
   throughout.
-- No light theme. The tokens are laid out so one could be added as a second dictionary.
+- No light theme for the hub. The tokens are laid out so one could be added as a second
+  dictionary. (The timer has light themes: Paper, Snow, Mist, Braun, Field, Latte, Dawn.)

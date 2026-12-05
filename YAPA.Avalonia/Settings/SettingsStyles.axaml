@@ -9,6 +9,12 @@
     -->
     <Styles.Resources>
         <ResourceDictionary>
+            <!-- A stand-in for the desktop behind timer previews: dusk colours, so dark, light and floating themes all show. -->
+            <LinearGradientBrush x:Key="Wallpaper" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0" Color="#FF27344D" />
+                <GradientStop Offset="0.55" Color="#FF56385A" />
+                <GradientStop Offset="1" Color="#FFA86B55" />
+            </LinearGradientBrush>
             <!-- Fluent derives toggles, sliders, checkboxes and accent buttons from these. -->
             <Color x:Key="SystemAccentColor">#FFFF6A3D</Color>
             <Color x:Key="SystemAccentColorDark1">#FFF25E33</Color>
@@ -373,6 +379,76 @@
     <Style Selector="Button.look.icon">
         <Setter Property="Padding" Value="0,0,4,0" />
         <Setter Property="Height" Value="28" />
+    </Style>
+
+    <!--
+      Theme tiles: the theme as it looks, on a stand-in for the desktop, its name under it. The
+      one being worn has an accent ring; the rest lift on hover.
+    -->
+    <Style Selector="Button.theme-tile">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0,0,12,14" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.theme-tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.theme-tile:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.theme-tile Border.frame">
+        <Setter Property="Width" Value="166" />
+        <Setter Property="Height" Value="108" />
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="#14FFFFFF" />
+        <Setter Property="Background" Value="{StaticResource Wallpaper}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.theme-tile:pointerover Border.frame">
+        <Setter Property="BorderBrush" Value="#40FFFFFF" />
+    </Style>
+    <Style Selector="Button.theme-tile.current Border.frame">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.theme-tile TextBlock.tile-name">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+        <Setter Property="Margin" Value="2,7,0,0" />
+    </Style>
+    <Style Selector="Button.theme-tile:pointerover TextBlock.tile-name, Button.theme-tile.current TextBlock.tile-name">
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+
+    <!-- Palette chips: the palette's surface with its accent and text as two dots; a ring round the one being worn. -->
+    <Style Selector="Button.palette-chip">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+        <Setter Property="CornerRadius" Value="17" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.palette-chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="#40FFFFFF" />
+    </Style>
+    <Style Selector="Button.palette-chip.current /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     </Style>
 
     <!-- Keys in the shortcuts list. -->

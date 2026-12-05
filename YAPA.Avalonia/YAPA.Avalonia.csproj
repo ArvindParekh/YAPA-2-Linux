@@ -56,5 +56,12 @@
     <!-- Geist (OFL, see OFL.txt beside it): the UI font everywhere but the timer's own digits. -->
     <AvaloniaResource Include="Assets\Fonts\Geist\*.ttf" />
     <AvaloniaResource Include="Assets\Fonts\GeistMono\*.ttf" />
+    <!-- The timer themes' type, each OFL with its licence beside it. -->
+    <AvaloniaResource Include="Assets\Fonts\InstrumentSerif\*.ttf" />
+    <AvaloniaResource Include="Assets\Fonts\GeistPixel\*.otf" />
+    <AvaloniaResource Include="Assets\Fonts\JetBrainsMono\*.ttf" />
+    <AvaloniaResource Include="Assets\Fonts\BigShoulders\*.ttf" />
+    <AvaloniaResource Include="Assets\Fonts\Bricolage\*.ttf" />
+    <AvaloniaResource Include="Assets\Fonts\DMMono\*.ttf" />
   </ItemGroup>
 </Project>

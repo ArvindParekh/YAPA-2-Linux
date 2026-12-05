@@ -199,7 +199,7 @@ public sealed partial class AppTools
         new AssistantTool
         {
             Name = "list_looks",
-            Description = "The timer's looks: the built-in ones and the user's own, with what each sets, and which one the timer is wearing now. A look covers: " + string.Join(", ", TimerLooks.Defaults.Keys) + " (size and position are not part of a look). Looks dress the classic timer; the studio theme (the default) has one fixed design.",
+            Description = "The timer's looks: the built-in ones and the user's own, with what each sets, and which one the timer is wearing now. A look covers: " + string.Join(", ", TimerLooks.Defaults.Keys) + " (size and position are not part of a look). Looks dress the classic timer; every other theme (appearance.theme) has its own design, and takes any palette (appearance.palette).",
             Activity = _ => "Looking at your looks",
             Run = _ => new ToolResult(new JsonObject
             {
@@ -278,9 +278,9 @@ public sealed partial class AppTools
         },
     ];
 
-    /// <summary>A look changes nothing visible on the Studio card: said, so the reply doesn't promise a change.</summary>
-    private string OnStudio() => _catalog.Get("appearance.theme")?.ToString() == "studio"
-        ? ". It shows on the classic timer; the timer is on the studio theme, which looks the way it does (appearance.theme switches it)"
+    /// <summary>A look changes nothing visible on a designed theme: said, so the reply doesn't promise a change.</summary>
+    private string OnStudio() => _catalog.Get("appearance.theme")?.ToString() is not ("classic" or "motivational")
+        ? ". It shows on the classic timer; the timer is on a designed theme, which looks the way it does (appearance.theme switches it, appearance.palette recolours it)"
         : "";
 
     private ToolResult SaveLook(ToolArgs a)

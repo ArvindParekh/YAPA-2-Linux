@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:t="using:YAPA.Avalonia.Themes"
+             xmlns:tc="using:YAPA.Avalonia.Themes.Controls"
+             x:Class="YAPA.Avalonia.Themes.Faces.FloatFace"
+             x:DataType="t:TimerFace"
+             Width="300">
+
+    <!--
+      Floating digits: no plate, the numerals right on the desktop with a soft shadow (or a glow)
+      to keep them readable on any wallpaper. A line of words above (state, cycle, goal), a
+      hairline of progress below in the state's colour, the note under that. The buttons wait for
+      the pointer; at rest it's only type. When an interval ends, the digits pulse.
+      Background is transparent (not none) so the whole face is a drag handle.
+    -->
+    <StackPanel Background="Transparent">
+        <!-- Overlaid, not side by side: the words keep the whole width at rest and give way to the buttons on hover. -->
+        <Panel Height="24" Margin="4,0,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center" Effect="{Binding LabelEffect}"
+                        Classes="calm" Classes.hidden="{Binding Hovering}">
+                <Ellipse Width="7" Height="7" Fill="{Binding StateBrush}" VerticalAlignment="Center" />
+                <TextBlock Classes="face-state" Text="{Binding StateWord}" IsVisible="{Binding ShowStatus}" VerticalAlignment="Center" />
+                <TextBlock Classes="face-meta" Foreground="{DynamicResource TText2}" Text="{Binding LeftCountText}" VerticalAlignment="Center" Margin="1,1,0,0" />
+                <TextBlock Classes="face-meta" Foreground="{DynamicResource TText2}" Text="·" IsVisible="{Binding HasForecast}" VerticalAlignment="Center" />
+                <TextBlock Classes="face-prose" Foreground="{DynamicResource TText2}" Text="{Binding ForecastText}" IsVisible="{Binding HasForecast}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="0" Classes="reveal" Classes.shown="{Binding Hovering}" Margin="-4,0,-2,0" HorizontalAlignment="Left">
+                <Button Classes="face-icon small" Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}" AutomationProperties.Name="Skip">
+                    <Path Width="9" Height="9" Data="M 5 5 L 14 12 L 5 19 Z M 19 5 V 19" />
+                </Button>
+                <Button Classes="face-icon small" Command="{Binding StartCommand}" IsVisible="{Binding CanStart}" AutomationProperties.Name="Start">
+                    <Path Classes="filled" Width="9" Height="10" Margin="1,0,0,0" Data="M 0 0 L 12 7 L 0 14 Z" />
+                </Button>
+                <Button Classes="face-icon small" Command="{Binding PauseCommand}" IsVisible="{Binding CanPause}" AutomationProperties.Name="Pause">
+                    <Path Classes="filled" Width="8" Height="10" Data="M 0 0 H 4 V 14 H 0 Z M 7 0 H 11 V 14 H 7 Z" />
+                </Button>
+                <Button Classes="face-icon small" Command="{Binding StopCommand}" IsVisible="{Binding CanStop}" AutomationProperties.Name="Stop">
+                    <Path Width="8" Height="8" Data="M 6 6 H 18 V 18 H 6 Z" />
+                </Button>
+                <Border Width="1" Height="12" Background="{DynamicResource TTrack}" Margin="4,0" VerticalAlignment="Center" />
+                <Button x:Name="MenuButton" Classes="face-icon small" Command="{Binding MenuCommand}"
+                        CommandParameter="{Binding RelativeSource={RelativeSource Self}}" AutomationProperties.Name="Actions">
+                    <Path Classes="filled" Width="12" Height="3"
+                          Data="M 1.5 0 A 1.5 1.5 0 1 1 1.5 3 A 1.5 1.5 0 1 1 1.5 0 Z M 6 0 A 1.5 1.5 0 1 1 6 3 A 1.5 1.5 0 1 1 6 0 Z M 10.5 0 A 1.5 1.5 0 1 1 10.5 3 A 1.5 1.5 0 1 1 10.5 0 Z" />
+                </Button>
+                <Button Classes="face-icon small" Command="{Binding MinimizeCommand}" AutomationProperties.Name="Minimize">
+                    <Border Classes="bar" Width="9" Height="1.6" CornerRadius="1" />
+                </Button>
+                <Button Classes="face-icon small" Command="{Binding QuitCommand}" AutomationProperties.Name="Quit">
+                    <Path Width="8" Height="8" Data="M 5 5 L 19 19 M 19 5 L 5 19" />
+                </Button>
+            </StackPanel>
+        </Panel>
+
+        <!-- Down only: a long overrun or an hour-long interval shrinks to fit rather than spilling. -->
+        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,-2,0,0">
+            <tc:TabularText Classes="digits face-pulse" Classes.overrun="{Binding IsOverrun}" Classes.on="{Binding IsAlerting}"
+                            Classes.still="{Binding Still}" Text="{Binding TimeDisplay}" Effect="{Binding DigitEffect}" />
+        </Viewbox>
+
+        <Panel Height="3" Margin="4,4,4,0" IsVisible="{Binding ShowProgress}" Effect="{Binding LabelEffect}">
+            <Border CornerRadius="1.5" Background="{DynamicResource TTrack}" />
+            <tc:Wash Radius="1.5" Progress="{Binding Progress}" Fill="{Binding StateBrush}" />
+        </Panel>
+
+        <TextBlock Classes="face-note" Text="{Binding NoteText}" IsVisible="{Binding HasNote}" Margin="4,8,8,0"
+                   Foreground="{DynamicResource TText2}" Effect="{Binding LabelEffect}" />
+    </StackPanel>
+</UserControl>

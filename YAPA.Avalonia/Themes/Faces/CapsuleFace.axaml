@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:t="using:YAPA.Avalonia.Themes"
+             xmlns:tc="using:YAPA.Avalonia.Themes.Controls"
+             x:Class="YAPA.Avalonia.Themes.Faces.CapsuleFace"
+             x:DataType="t:TimerFace"
+             Width="292">
+
+    <!--
+      The capsule: a pill holding the dot, the time, where in the cycle and the goal's time, and
+      the one button, with the progress as a ring around it.
+      On hover the cycle and goal give way to skip, stop, the menu and quit (no minimise: there's no
+      room, and the menu has Hide to tray). No note: it's the smallest face (a theme with room for
+      one is a card or a ring).
+    -->
+    <Border Background="{Binding Surface}" BorderBrush="{DynamicResource TBorder}" BorderThickness="1"
+            CornerRadius="27" BoxShadow="{DynamicResource TShadow}" Height="54">
+        <Panel>
+            <Border Background="{DynamicResource TSheen}" CornerRadius="27" IsHitTestVisible="False" />
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="18,0,6,0">
+                <Ellipse Width="8" Height="8" Fill="{Binding StateBrush}" VerticalAlignment="Center" />
+                <tc:TabularText Grid.Column="1" Classes="digits" Classes.overrun="{Binding IsOverrun}" Text="{Binding TimeDisplay}"
+                                VerticalAlignment="Center" Margin="10,0,0,1" />
+                <Panel Grid.Column="2" Margin="10,0,6,0" VerticalAlignment="Center" ClipToBounds="True">
+                    <StackPanel Orientation="Horizontal" Spacing="7" Classes="calm" Classes.hidden="{Binding Hovering}" VerticalAlignment="Center">
+                        <TextBlock Classes="face-meta" Text="{Binding LeftCountText}" VerticalAlignment="Center" Margin="0,1,0,0" />
+                        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasForecast}" Margin="3,0,0,0">
+                            <Path Classes="face-flag" />
+                            <TextBlock Classes="face-meta" Text="{Binding ShortForecastText}" VerticalAlignment="Center" Margin="0,1,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="0" Classes="reveal" Classes.shown="{Binding Hovering}" VerticalAlignment="Center">
+                        <Button Classes="face-icon small" Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}" AutomationProperties.Name="Skip">
+                            <Path Width="9" Height="9" Data="M 5 5 L 14 12 L 5 19 Z M 19 5 V 19" />
+                        </Button>
+                        <Button Classes="face-icon small" Command="{Binding StopCommand}" IsVisible="{Binding CanStop}" AutomationProperties.Name="Stop">
+                            <Path Width="8" Height="8" Data="M 6 6 H 18 V 18 H 6 Z" />
+                        </Button>
+                        <Border Width="1" Height="12" Background="{DynamicResource TTrack}" Margin="3,0" VerticalAlignment="Center" IsVisible="{Binding CanStop}" />
+                        <Button x:Name="MenuButton" Classes="face-icon small" Command="{Binding MenuCommand}"
+                                CommandParameter="{Binding RelativeSource={RelativeSource Self}}" AutomationProperties.Name="Actions">
+                            <Path Classes="filled" Width="12" Height="3"
+                                  Data="M 1.5 0 A 1.5 1.5 0 1 1 1.5 3 A 1.5 1.5 0 1 1 1.5 0 Z M 6 0 A 1.5 1.5 0 1 1 6 3 A 1.5 1.5 0 1 1 6 0 Z M 10.5 0 A 1.5 1.5 0 1 1 10.5 3 A 1.5 1.5 0 1 1 10.5 0 Z" />
+                        </Button>
+                        <Button Classes="face-icon small" Command="{Binding QuitCommand}" AutomationProperties.Name="Quit">
+                            <Path Width="8" Height="8" Data="M 5 5 L 19 19 M 19 5 L 5 19" />
+                        </Button>
+                    </StackPanel>
+                </Panel>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <!-- The button inside a ring of progress. -->
+                    <Panel Width="42" Height="42">
+                        <tc:Dial Thickness="2.5" Progress="{Binding Progress}" Track="{DynamicResource TTrack}" Fill="{Binding StateBrush}"
+                                 IsVisible="{Binding ShowProgress}" />
+                        <Button Classes="face-go" Width="32" Height="32" CornerRadius="16" Command="{Binding StartCommand}" IsVisible="{Binding CanStart}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Start">
+                            <Path Width="10" Height="11" Margin="2,0,0,0" Data="M 0 0 L 12 7 L 0 14 Z" />
+                        </Button>
+                        <Button Classes="face-go" Width="32" Height="32" CornerRadius="16" Command="{Binding PauseCommand}" IsVisible="{Binding CanPause}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="Pause">
+                            <Path Width="9" Height="11" Data="M 0 0 H 4 V 14 H 0 Z M 7 0 H 11 V 14 H 7 Z" />
+                        </Button>
+                    </Panel>
+                </StackPanel>
+            </Grid>
+            <Border Classes="face-glow" Classes.on="{Binding IsAlerting}" Classes.still="{Binding Still}" Margin="-1"
+                    CornerRadius="27" BorderBrush="{Binding StateBrush}" />
+        </Panel>
+    </Border>
+</UserControl>

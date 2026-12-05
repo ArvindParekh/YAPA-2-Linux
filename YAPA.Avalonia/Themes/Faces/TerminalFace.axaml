@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:t="using:YAPA.Avalonia.Themes"
+             xmlns:tc="using:YAPA.Avalonia.Themes.Controls"
+             x:Class="YAPA.Avalonia.Themes.Faces.TerminalFace"
+             x:DataType="t:TimerFace"
+             Width="300">
+
+    <!--
+      The terminal: a prompt with the state, the time with a block cursor that blinks with the
+      seconds, an ASCII progress bar and the goal as a comment. The commands are words: the next
+      step always, skip and stop on hover, with the window's buttons in the prompt's corner.
+    -->
+    <UserControl.Styles>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="{DynamicResource TMonoFont}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TText2}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{Binding Surface}" BorderBrush="{DynamicResource TBorder}" BorderThickness="1"
+            CornerRadius="{DynamicResource TRadius}" BoxShadow="{DynamicResource TShadow}">
+        <Panel>
+            <Border Background="{DynamicResource TSheen}" CornerRadius="{DynamicResource TRadius}" IsHitTestVisible="False" />
+            <StackPanel Margin="14,10,10,12">
+                <Grid ColumnDefinitions="*,Auto" Height="22">
+                    <TextBlock Classes="mono" VerticalAlignment="Center" Effect="{Binding LabelEffect}">
+                        <Run Text="~/yapa" Foreground="{DynamicResource TText3}" />
+                        <Run Text="❯" Foreground="{Binding StateBrush}" />
+                        <Run Text="{Binding StateWord}" Foreground="{DynamicResource TText1}" />
+                        <Run Text="{Binding LeftCountText}" Foreground="{DynamicResource TText3}" />
+                    </TextBlock>
+                    <Panel Grid.Column="1">
+                        <TextBlock Classes="mono calm" Classes.hidden="{Binding Hovering}" Text="{Binding RightCountText}"
+                                   Foreground="{DynamicResource TText3}" IsVisible="{Binding HasRightCount}"
+                                   VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,4,0" />
+                        <StackPanel Orientation="Horizontal" Spacing="0" Classes="reveal" Classes.shown="{Binding Hovering}"
+                                    HorizontalAlignment="Right" Margin="0,-2,-2,0">
+                            <Button x:Name="MenuButton" Classes="face-icon small" Command="{Binding MenuCommand}"
+                                    CommandParameter="{Binding RelativeSource={RelativeSource Self}}" AutomationProperties.Name="Actions">
+                                <Path Classes="filled" Width="12" Height="3"
+                                      Data="M 1.5 0 A 1.5 1.5 0 1 1 1.5 3 A 1.5 1.5 0 1 1 1.5 0 Z M 6 0 A 1.5 1.5 0 1 1 6 3 A 1.5 1.5 0 1 1 6 0 Z M 10.5 0 A 1.5 1.5 0 1 1 10.5 3 A 1.5 1.5 0 1 1 10.5 0 Z" />
+                            </Button>
+                            <Button Classes="face-icon small" Command="{Binding MinimizeCommand}" AutomationProperties.Name="Minimize">
+                                <Border Classes="bar" Width="9" Height="1.6" CornerRadius="1" />
+                            </Button>
+                            <Button Classes="face-icon small" Command="{Binding QuitCommand}" AutomationProperties.Name="Quit">
+                                <Path Width="8" Height="8" Data="M 5 5 L 19 19 M 19 5 L 5 19" />
+                            </Button>
+                        </StackPanel>
+                    </Panel>
+                </Grid>
+
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,4,0,2">
+                    <tc:TabularText Classes="digits" Classes.overrun="{Binding IsOverrun}" Text="{Binding TimeDisplay}"
+                                    VerticalAlignment="Center" Effect="{Binding DigitEffect}" />
+                    <!-- The cursor: a block the height of the digits, in the state's colour, on every other second. -->
+                    <Border Grid.Column="1" Width="13" Height="32" Margin="6,2,0,0" VerticalAlignment="Center"
+                            Background="{Binding StateBrush}" IsVisible="{Binding CursorOn}" Effect="{Binding DigitEffect}" />
+                    <StackPanel Grid.Column="3" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="2">
+                        <Button Classes="face-word key" Command="{Binding StartCommand}" IsVisible="{Binding CanStart}"
+                                HorizontalAlignment="Right" Content="▶ start" />
+                        <Button Classes="face-word key" Command="{Binding PauseCommand}" IsVisible="{Binding CanPause}"
+                                HorizontalAlignment="Right" Content="❚❚ pause" />
+                        <StackPanel Classes="reveal" Classes.shown="{Binding Hovering}" Spacing="2">
+                            <Button Classes="face-word" Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}"
+                                    HorizontalAlignment="Right" Content="» skip" />
+                            <Button Classes="face-word" Command="{Binding StopCommand}" IsVisible="{Binding CanStop}"
+                                    HorizontalAlignment="Right" Content="■ stop" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Classes="mono" IsVisible="{Binding ShowProgress}" Effect="{Binding LabelEffect}" FontSize="11.5">
+                    <Run Text="[" Foreground="{DynamicResource TText3}" /><Run Text="{Binding BarFilled}" Foreground="{Binding StateBrush}" /><Run Text="{Binding BarEmpty}" Foreground="{DynamicResource TTrack}" /><Run Text="]" Foreground="{DynamicResource TText3}" />
+                    <Run Text="{Binding ProgressPercent}" Foreground="{DynamicResource TText2}" />
+                </TextBlock>
+                <TextBlock Classes="mono" Foreground="{DynamicResource TText3}" IsVisible="{Binding HasForecast}" Margin="0,4,0,0">
+                    <Run Text="#" /><Run Text=" " /><Run Text="{Binding ForecastText}" />
+                </TextBlock>
+                <TextBlock Classes="mono" TextWrapping="Wrap" IsVisible="{Binding HasNote}" Margin="0,4,8,0">
+                    <Run Text="&gt;" Foreground="{Binding StateBrush}" /><Run Text=" " /><Run Text="{Binding NoteText}" Foreground="{DynamicResource TText1}" />
+                </TextBlock>
+            </StackPanel>
+            <Border Classes="face-glow" Classes.on="{Binding IsAlerting}" Classes.still="{Binding Still}" Margin="-1"
+                    CornerRadius="{DynamicResource TRadius}" BorderBrush="{Binding StateBrush}" />
+        </Panel>
+    </Border>
+</UserControl>
