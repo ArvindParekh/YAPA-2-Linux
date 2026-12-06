@@ -69,7 +69,9 @@ public sealed partial class WeekViewModel : ObservableObject
     [ObservableProperty] private string _summary = "";
     [ObservableProperty] private string _stats = "";
     [ObservableProperty] private string _status = "";
-    [ObservableProperty] private bool _isLoading = true;
+    // False until a load starts (each load sets it): a "Reading…" pulse left on for a view nobody opened
+    // keeps the window rendering, hidden or not (the week's did, about 5% of a core, all the time).
+    [ObservableProperty] private bool _isLoading;
     [ObservableProperty] private bool _isWriting;
     [ObservableProperty] private bool _isEmpty;
     [ObservableProperty] private bool _showSignIn;
