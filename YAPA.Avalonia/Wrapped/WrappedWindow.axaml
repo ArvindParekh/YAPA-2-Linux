@@ -6,7 +6,7 @@
         Title="YAPA Wrapped"
         Width="432" Height="743" CanResize="False"
         WindowStartupLocation="CenterScreen"
-        SystemDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent"
+        WindowDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent"
         FontFamily="{StaticResource UiFont}"
         TextOptions.TextRenderingMode="Antialias">
 

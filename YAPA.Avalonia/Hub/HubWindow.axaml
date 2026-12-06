@@ -281,7 +281,7 @@
                             <ToggleSwitch IsChecked="{Binding CompanionEnabled}" />
                         </c:SettingRow>
                         <c:SettingRow Title="Name" IsVisible="{Binding CompanionEnabled}">
-                            <TextBox Text="{Binding CompanionName}" Width="210" MaxLength="24" Watermark="Pip" />
+                            <TextBox Text="{Binding CompanionName}" Width="210" MaxLength="24" PlaceholderText="Pip" />
                         </c:SettingRow>
                         <c:SettingRow Title="Where it sits" IsVisible="{Binding CompanionEnabled}">
                             <ComboBox ItemsSource="{Binding CompanionSides}" SelectedIndex="{Binding CompanionSideIndex}" Width="210" />
