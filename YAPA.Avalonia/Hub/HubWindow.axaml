@@ -7,6 +7,7 @@
         xmlns:st="using:YAPA.Avalonia.Statistics"
         xmlns:h="using:YAPA.Avalonia.Hub"
         xmlns:t="using:YAPA.Avalonia.Themes"
+        xmlns:pal="using:YAPA.Avalonia.Companion"
         x:Class="YAPA.Avalonia.Hub.HubWindow"
         x:DataType="h:HubWindow"
         Title="YAPA"
@@ -241,6 +242,46 @@
                         </Grid>
                         <TextBlock Classes="note" Text="{Binding LookError}" IsVisible="{Binding HasLookError}" Foreground="#FFF0A39A" />
                         <TextBlock Classes="note" Text="Or ask YAPA to design one: &quot;make me a calm blue look with a glass plate&quot;." />
+                    </StackPanel>
+                </Border>
+
+                <!-- The companion: alive here too (the same timer drives it), with its name and how far it has grown. -->
+                <TextBlock Classes="group" Text="Companion" IsVisible="{Binding HasCompanion}" />
+                <Border Classes="card" IsVisible="{Binding HasCompanion}">
+                    <StackPanel>
+                        <Border CornerRadius="10" ClipToBounds="True" Height="132" Margin="12,12,12,4" Background="{StaticResource Wallpaper}">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Panel Width="210" Margin="14,0,0,0" Opacity="{Binding CompanionPreviewOpacity}">
+                                    <!-- A stand-in for the top of the timer, for it to sit on. -->
+                                    <Border Height="44" CornerRadius="14,14,0,0" VerticalAlignment="Bottom" Margin="0,0,0,-14"
+                                            Background="#F0141418" BorderBrush="#1FFFFFFF" BorderThickness="1" />
+                                    <pal:CompanionView Timer="{Binding CompanionTimer}" Side="{Binding CompanionSide}" Accent="#CCFFFFFF"
+                                                       RenderTransformOrigin="{Binding CompanionScaleOrigin}"
+                                                       HorizontalAlignment="{Binding CompanionAlignment}"
+                                                       VerticalAlignment="Bottom" Margin="10,0,10,14">
+                                        <!-- Seated on the stand-in's top edge (30 above the bottom: 44 tall, 14 hidden), a size up. -->
+                                        <pal:CompanionView.RenderTransform>
+                                            <ScaleTransform ScaleX="1.25" ScaleY="1.25" />
+                                        </pal:CompanionView.RenderTransform>
+                                    </pal:CompanionView>
+                                </Panel>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="18,0,18,0" Spacing="4">
+                                    <TextBlock Text="{Binding CompanionTitle}" FontSize="18" FontWeight="SemiBold" Foreground="#F2FFFFFF" />
+                                    <TextBlock Text="{Binding CompanionGrowth}" FontSize="12.5" Foreground="#C8FFFFFF" TextWrapping="Wrap" />
+                                    <TextBlock Text="It writes each pomodoro in its notebook, has tea on breaks, and stacks the day's notebooks beside it."
+                                               FontSize="12" Foreground="#99FFFFFF" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <c:SettingRow Title="Show the companion" Description="It sits on top of the timer, in every theme">
+                            <ToggleSwitch IsChecked="{Binding CompanionEnabled}" />
+                        </c:SettingRow>
+                        <c:SettingRow Title="Name" IsVisible="{Binding CompanionEnabled}">
+                            <TextBox Text="{Binding CompanionName}" Width="210" MaxLength="24" Watermark="Pip" />
+                        </c:SettingRow>
+                        <c:SettingRow Title="Where it sits" IsVisible="{Binding CompanionEnabled}">
+                            <ComboBox ItemsSource="{Binding CompanionSides}" SelectedIndex="{Binding CompanionSideIndex}" Width="210" />
+                        </c:SettingRow>
                     </StackPanel>
                 </Border>
 

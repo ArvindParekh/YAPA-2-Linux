@@ -48,7 +48,7 @@ public static class PaletteActions
     }
 
     public static List<PaletteCommand> Build(TimerViewModel timer, AppNavigator navigator, bool timerShowing,
-        YAPA.Avalonia.Specifics.AvaloniaThemeSettings? themes = null)
+        YAPA.Avalonia.Specifics.AvaloniaThemeSettings? themes = null, YAPA.Avalonia.Companion.CompanionSettings? companion = null)
     {
         var list = new List<PaletteCommand>();
         var phase = timer.Phase;
@@ -111,6 +111,13 @@ public static class PaletteActions
                 var words = $"theme look design wear {t.Key.Replace('-', ' ')} {t.Palette} {t.LayoutName} {t.DefaultPalette.Name} {t.Description}";
                 list.Add(new(t.Name + " theme", words.ToLowerInvariant(), Icons.Brush, () => themes.Choose(t), ThemesGroup));
             }
+        }
+        if (companion != null)
+        {
+            var name = companion.Name;
+            list.Add(companion.Enabled
+                ? new($"Hide {name}", $"companion hide away remove pet character {name.ToLowerInvariant()}", Icons.EyeOff, () => companion.Enabled = false, ThemesGroup)
+                : new($"Show {name}", $"companion show bring back pet character {name.ToLowerInvariant()}", Icons.Sun, () => companion.Enabled = true, ThemesGroup));
         }
         return list;
     }

@@ -1,6 +1,7 @@
 <w:TimerWindowBase xmlns="https://github.com/avaloniaui"
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:w="using:YAPA.Avalonia.Windows"
+                   xmlns:c="using:YAPA.Avalonia.Companion"
                    x:Class="YAPA.Avalonia.Windows.ThemedTimerWindow"
                    x:Name="Root"
                    Classes="transparent"
@@ -16,6 +17,8 @@
     <Viewbox Stretch="Uniform">
         <Panel x:Name="Page">
             <ContentControl x:Name="Host" Margin="16" HorizontalAlignment="Left" VerticalAlignment="Top" />
+            <!-- The companion sits on the face's top edge, in room the window grows upward for it. -->
+            <c:CompanionView x:Name="Pal" IsVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" />
         </Panel>
     </Viewbox>
 </w:TimerWindowBase>

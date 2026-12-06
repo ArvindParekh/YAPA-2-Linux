@@ -82,6 +82,23 @@ next theme (Shift back); the command bar knows every theme by name; Ask YAPA has
 `appearance.theme` and `appearance.palette`. A contrast test holds every palette to 4.5:1 for
 its text, which is how Mint ended up with dark numerals and Signal with deeper colours.
 
+**The companion** (`Companion/`, behaviour in `YAPA.Shared/Companion/CompanionBrain`). A small gumdrop
+with a sprout on its head that sits on the timer's top edge, in every theme (Classic and Motivational too).
+It lives the timer's day: it writes the pomodoro in a notebook (the pages fill with the progress), drinks
+tea on breaks, cheers with its arms up when an interval ends, holds the closed notebook when paused, and
+falls asleep at night or after 40 idle minutes. Each finished pomodoro flies onto a stack of notebooks
+beside it (today's count, piles of six). The sprout grows with all the focus ever recorded: a seed, leaves
+at 10 h, more at 50, a bud at 150, a flower at 400. Its eyes follow the pointer; a click makes it hop with
+a heart; off the record it wears shades. Settings → Appearance → Companion (on/off, name, which end);
+Ask YAPA has `companion.show`, `.name`, `.side`.
+
+How it's drawn: all vector, from the pose the brain gives each frame (pure, clocked from outside, unit
+tested). It is three layers (the character, the stack, a flying notebook) so a frame repaints as little as
+it can, and it only redraws when the picture changed, moving in spurts (a couple of seconds of writing,
+then a pause) rather than continuously. Breathing is only at rest. On software rendering that's about
+1.5 redraws a second while writing; the window grows upward for it (`Perch`) and the X11 input region
+lets clicks through the room around it.
+
 **Hub** (`Hub/HubWindow`). It is the old Settings window, grown: a 248 px sidebar and a
 content area with its own title bar (no system decorations; drag and double-click on the
 bar, resize grips at the edges). Your day and Insights are now `UserControl`s

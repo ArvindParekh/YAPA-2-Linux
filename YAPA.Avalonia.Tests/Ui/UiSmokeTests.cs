@@ -166,6 +166,61 @@ public class UiSmokeTests
         window.Close();
     });
 
+    /// <summary>The companion in every state, on a dark and a light card, at twice its size (YAPA_UI_RENDER_DIR).</summary>
+    [TestMethod]
+    public void Companion_contact_sheet_renders() => OnUi(() =>
+    {
+        static global::YAPA.Shared.Companion.CompanionInputs At(global::YAPA.Shared.Contracts.PomodoroPhase phase, double progress = 0.4,
+            int done = 3, double hours = 220, int hour = 14, bool brk = false, bool alert = false, bool offRecord = false)
+            => new(phase, brk, alert, progress, done, hours, offRecord, new DateTime(2026, 12, 5, hour, 10, 0), false);
+        var scenes = new (string Name, global::YAPA.Shared.Companion.CompanionInputs Inputs, double Clock)[]
+        {
+            ("Ready", At(global::YAPA.Shared.Contracts.PomodoroPhase.NotStarted), 0.2),
+            ("Writing, early", At(global::YAPA.Shared.Contracts.PomodoroPhase.Work, 0.3), 0.2),
+            ("Writing, late", At(global::YAPA.Shared.Contracts.PomodoroPhase.Work, 0.92, done: 5), 0.2),
+            ("Paused", At(global::YAPA.Shared.Contracts.PomodoroPhase.Pause), 0.2),
+            ("Break", At(global::YAPA.Shared.Contracts.PomodoroPhase.Break, done: 6, brk: true), 0.2),
+            ("Interval ended", At(global::YAPA.Shared.Contracts.PomodoroPhase.WorkEnded, 1, done: 7, alert: true), 0.119),
+            ("Asleep", At(global::YAPA.Shared.Contracts.PomodoroPhase.NotStarted, done: 13, hours: 520, hour: 23), 0.9),
+            ("Off the record", At(global::YAPA.Shared.Contracts.PomodoroPhase.Work, 0.5, offRecord: true), 0.2),
+            ("Seed", At(global::YAPA.Shared.Contracts.PomodoroPhase.NotStarted, done: 0, hours: 2), 0.2),
+            ("Sprout", At(global::YAPA.Shared.Contracts.PomodoroPhase.NotStarted, done: 1, hours: 20), 0.2),
+            ("Seedling", At(global::YAPA.Shared.Contracts.PomodoroPhase.NotStarted, done: 2, hours: 80), 0.2),
+            ("Right side", At(global::YAPA.Shared.Contracts.PomodoroPhase.Work, 0.6, done: 8), 0.2),
+        };
+        var wrap = new WrapPanel { Margin = new Thickness(16) };
+        foreach (var (name, inputs, clock) in scenes)
+        foreach (var light in new[] { false, true })
+        {
+            var right = name == "Right side";
+            var stage = new Panel { Width = 300, Height = 180 };
+            stage.Children.Add(new Border
+            {
+                Margin = new Thickness(0, 128, 0, 0), Height = 60, CornerRadius = new CornerRadius(18),
+                Background = global::Avalonia.Media.Brush.Parse(light ? "#FBFAF7" : "#151518"),
+            });
+            stage.Children.Add(new global::YAPA.Avalonia.Companion.CompanionView(7)
+            {
+                Sample = inputs, SampleClock = clock, Side = right ? global::YAPA.Avalonia.Companion.CompanionSide.Right : default,
+                HorizontalAlignment = right ? global::Avalonia.Layout.HorizontalAlignment.Right : global::Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Top,
+                Margin = new Thickness(right ? 0 : 6, 128 - global::YAPA.Avalonia.Companion.CompanionView.SeatFromTop, right ? 6 : 0, 0),
+                Accent = global::Avalonia.Media.Brush.Parse(light ? "#55555F" : "#E0E0E6"),
+            });
+            var tile = new StackPanel { Margin = new Thickness(8) };
+            tile.Children.Add(new Viewbox { Width = 600, Height = 300, Child = stage });
+            tile.Children.Add(new TextBlock { Text = name, Foreground = global::Avalonia.Media.Brushes.White, FontSize = 13 });
+            wrap.Children.Add(new Border
+            {
+                Child = tile, Margin = new Thickness(6), CornerRadius = new CornerRadius(14), ClipToBounds = true,
+                Background = global::Avalonia.Media.Brush.Parse(light ? "#D9DEE6" : "#3A3550"),
+            });
+        }
+        var window = new Window { Width = 1300, Height = 4100, Content = wrap, Background = global::Avalonia.Media.Brush.Parse("#1B1B20") };
+        window.Show();
+        Render(window, "companion-sheet");
+        window.Close();
+    });
+
     [TestMethod]
     public void Every_hub_page_renders() => OnUi(() =>
     {
@@ -337,9 +392,11 @@ public class UiSmokeTests
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
-        // Right-click on the digits area.
-        window.MouseDown(new Point(60, 50), global::Avalonia.Input.MouseButton.Right);
-        window.MouseUp(new Point(60, 50), global::Avalonia.Input.MouseButton.Right);
+        // Right-click on the digits (wherever they are: the companion's room is above them).
+        var digits = window.FindControl<TextBlock>("TimeLabel")!;
+        var at = digits.TranslatePoint(new Point(digits.Bounds.Width / 2, digits.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(at, global::Avalonia.Input.MouseButton.Right);
+        window.MouseUp(at, global::Avalonia.Input.MouseButton.Right);
         Dispatcher.UIThread.RunJobs();
         var navigator = bs.Resolve<YAPA.Avalonia.Services.AppNavigator>();
         Assert.IsTrue(navigator.HubForTests?.ShowsSettings == true, "right-click should open settings");

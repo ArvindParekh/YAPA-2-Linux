@@ -2,6 +2,7 @@
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:w="using:YAPA.Avalonia.Windows"
                    xmlns:vm="using:YAPA.Avalonia.ViewModels"
+                   xmlns:c="using:YAPA.Avalonia.Companion"
                    x:Class="YAPA.Avalonia.MainWindow"
                    x:DataType="vm:TimerViewModel"
                    x:Name="Root"
@@ -33,12 +34,17 @@
     </w:TimerWindowBase.Styles>
 
 
-    <!-- Transparent (not null) background: the whole window is a drag handle. -->
-    <Panel Background="Transparent">
-    <!-- The optional plate behind the timer (a look setting). -->
-    <Border x:Name="Backdrop" CornerRadius="14" IsVisible="False" />
+    <!--
+      The design canvas: the timer's 260x120, with room above it for the companion when it's there
+      (Perch, set from code). Clicks in that room go through to what's below (an input region).
+    -->
     <Viewbox Stretch="Uniform">
-        <Grid Width="260" Height="120" ColumnDefinitions="*,Auto" RowDefinitions="Auto,*,Auto">
+    <Panel x:Name="Page" Width="260" Height="120">
+    <!-- Transparent (not null) background: the whole timer is a drag handle. -->
+    <Panel x:Name="Plate" Background="Transparent">
+    <!-- The optional plate behind the timer (a look setting). -->
+    <Border x:Name="Backdrop" CornerRadius="12" IsVisible="False" />
+        <Grid x:Name="Layout" Width="260" Height="120" ColumnDefinitions="*,Auto" RowDefinitions="Auto,*,Auto" VerticalAlignment="Bottom">
 
             <DockPanel Grid.Row="0" Grid.Column="0" Margin="6,2,0,0" VerticalAlignment="Center">
                 <!-- Off the record: nothing is recorded. A mark, not words: it shouldn't shout. -->
@@ -113,6 +119,8 @@
                            Margin="0,0,6,4" />
             </Grid>
         </Grid>
-    </Viewbox>
     </Panel>
+    <c:CompanionView x:Name="Pal" IsVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" />
+    </Panel>
+    </Viewbox>
 </w:TimerWindowBase>

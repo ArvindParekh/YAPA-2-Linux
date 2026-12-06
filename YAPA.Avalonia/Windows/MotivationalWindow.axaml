@@ -2,6 +2,7 @@
                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                    xmlns:w="using:YAPA.Avalonia.Windows"
                    xmlns:vm="using:YAPA.Avalonia.ViewModels"
+                   xmlns:c="using:YAPA.Avalonia.Companion"
                    x:Class="YAPA.Avalonia.Windows.MotivationalWindow"
                    x:DataType="vm:TimerViewModel"
                    x:Name="Root"
@@ -23,73 +24,77 @@
     </w:TimerWindowBase.Styles>
 
 
+    <!-- The card, with room above it for the companion when it's there (set from code). -->
     <Panel>
-        <Border x:Name="Card" CornerRadius="10" Background="#E61A1A2E" />
-        <Border CornerRadius="10" Classes="flash"
-                Classes.work="{Binding IsWorkEndedAlert}"
-                Classes.break="{Binding IsBreakEndedAlert}"
-                Classes.on="{Binding IsAlerting}" />
+        <Panel x:Name="Plate">
+            <Border x:Name="Card" CornerRadius="10" Background="#E61A1A2E" />
+            <Border CornerRadius="10" Classes="flash"
+                    Classes.work="{Binding IsWorkEndedAlert}"
+                    Classes.break="{Binding IsBreakEndedAlert}"
+                    Classes.on="{Binding IsAlerting}" />
 
-        <Grid Margin="16,10,16,10" RowDefinitions="Auto,*,Auto,Auto,Auto">
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                <DockPanel VerticalAlignment="Center">
-                    <Path DockPanel.Dock="Left" IsVisible="{Binding IsOffRecord}" Width="11" Height="11" Stretch="Uniform"
-                          Stroke="{Binding #Root.TextBrush}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" Opacity="0.75"
-                          Margin="0,0,6,0" VerticalAlignment="Center"
-                          Data="M 17.94 17.94 A 10.07 10.07 0 0 1 12 20 C 5 20 1 12 1 12 A 18.45 18.45 0 0 1 6.06 6.06 M 9.9 4.24 A 9.12 9.12 0 0 1 12 4 C 19 4 23 12 23 12 A 18.5 18.5 0 0 1 20.84 15.19 M 14.12 14.12 A 3 3 0 1 1 9.88 9.88 M 1 1 L 23 23" />
-                    <TextBlock x:Name="StatusLabel"
+            <Grid x:Name="Layout" Margin="16,10,16,10" RowDefinitions="Auto,*,Auto,Auto,Auto">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                    <DockPanel VerticalAlignment="Center">
+                        <Path DockPanel.Dock="Left" IsVisible="{Binding IsOffRecord}" Width="11" Height="11" Stretch="Uniform"
+                              Stroke="{Binding #Root.TextBrush}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" Opacity="0.75"
+                              Margin="0,0,6,0" VerticalAlignment="Center"
+                              Data="M 17.94 17.94 A 10.07 10.07 0 0 1 12 20 C 5 20 1 12 1 12 A 18.45 18.45 0 0 1 6.06 6.06 M 9.9 4.24 A 9.12 9.12 0 0 1 12 4 C 19 4 23 12 23 12 A 18.5 18.5 0 0 1 20.84 15.19 M 14.12 14.12 A 3 3 0 1 1 9.88 9.88 M 1 1 L 23 23" />
+                        <TextBlock x:Name="StatusLabel"
+                                   Foreground="{Binding #Root.TextBrush}"
+                                   FontSize="11" FontWeight="Medium" Opacity="0.8" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis">
+                            <Run Text="{Binding StatusText}" /><Run Text="{Binding CycleSuffix}" FontWeight="Normal" /><Run Text="{Binding NoteSuffix}" FontWeight="Normal" />
+                        </TextBlock>
+                    </DockPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                Classes="controls" Classes.concealed="{Binding !#Root.ControlsVisible}">
+                        <Button x:Name="MenuButton" Classes="chrome window" Content="⋯" Click="OnMenuClick" />
+                    <Button Classes="chrome window" Content="–" Click="OnMinimizeClick" />
+                        <Button Classes="chrome window" Content="×" Command="{Binding QuitCommand}" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="4">
+                    <TextBlock x:Name="QuoteText" Foreground="{Binding #Root.TextBrush}"
+                               FontSize="14" TextWrapping="Wrap" TextAlignment="Center"
+                               HorizontalAlignment="Center" Opacity="0.92" />
+                    <TextBlock x:Name="QuoteSource" Foreground="{Binding #Root.TextBrush}"
+                               FontSize="10" HorizontalAlignment="Center" Opacity="0.6" />
+                </StackPanel>
+
+                <TextBlock Grid.Row="2" x:Name="TimeLabel" Classes="digits"
+                           Text="{Binding TimeText}"
+                           Foreground="{Binding #Root.TextBrush}"
+                           FontFamily="{StaticResource TimerFont}"
+                           FontWeight="Light" FontSize="40"
+                           HorizontalAlignment="Center" Margin="0,2" />
+
+                <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="40,0,40,6">
+                    <!-- MinWidth 0: the theme gives a horizontal ProgressBar a minimum wider than this column. -->
+                    <ProgressBar x:Name="ProgressLine" Classes="phase" MinWidth="0" Classes.break="{Binding IsBreakInterval}"
+                                 Minimum="0" Maximum="1" Value="{Binding Progress}"
+                                 Height="3" MinHeight="3" CornerRadius="2"
+                                 Background="#22FFFFFF" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="digits"
+                               Text="{Binding GoalForecastText}" IsVisible="{Binding HasGoalForecast}"
                                Foreground="{Binding #Root.TextBrush}"
-                               FontSize="11" FontWeight="Medium" Opacity="0.8" VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis">
-                        <Run Text="{Binding StatusText}" /><Run Text="{Binding CycleSuffix}" FontWeight="Normal" /><Run Text="{Binding NoteSuffix}" FontWeight="Normal" />
-                    </TextBlock>
-                </DockPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal"
+                               FontSize="10" Opacity="0.7" Margin="10,0,0,0" VerticalAlignment="Center" />
+                </Grid>
+
+                <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6"
                             Classes="controls" Classes.concealed="{Binding !#Root.ControlsVisible}">
-                    <Button x:Name="MenuButton" Classes="chrome window" Content="⋯" Click="OnMenuClick" />
-                <Button Classes="chrome window" Content="–" Click="OnMinimizeClick" />
-                    <Button Classes="chrome window" Content="×" Command="{Binding QuitCommand}" />
+                    <Button Classes="chrome action" Content="{Binding SkipLabel}"
+                            Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}" />
+                    <Button Classes="chrome action" Content="{Binding StartLabel}"
+                            Command="{Binding StartCommand}" IsVisible="{Binding CanStart}" />
+                    <Button Classes="chrome action" Content="{Binding PauseLabel}"
+                            Command="{Binding PauseCommand}" IsVisible="{Binding CanPause}" />
+                    <Button Classes="chrome action" Content="{Binding StopLabel}"
+                            Command="{Binding StopCommand}" IsVisible="{Binding CanStop}" />
                 </StackPanel>
             </Grid>
-
-            <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="4">
-                <TextBlock x:Name="QuoteText" Foreground="{Binding #Root.TextBrush}"
-                           FontSize="14" TextWrapping="Wrap" TextAlignment="Center"
-                           HorizontalAlignment="Center" Opacity="0.92" />
-                <TextBlock x:Name="QuoteSource" Foreground="{Binding #Root.TextBrush}"
-                           FontSize="10" HorizontalAlignment="Center" Opacity="0.6" />
-            </StackPanel>
-
-            <TextBlock Grid.Row="2" x:Name="TimeLabel" Classes="digits"
-                       Text="{Binding TimeText}"
-                       Foreground="{Binding #Root.TextBrush}"
-                       FontFamily="{StaticResource TimerFont}"
-                       FontWeight="Light" FontSize="40"
-                       HorizontalAlignment="Center" Margin="0,2" />
-
-            <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="40,0,40,6">
-                <!-- MinWidth 0: the theme gives a horizontal ProgressBar a minimum wider than this column. -->
-                <ProgressBar x:Name="ProgressLine" Classes="phase" MinWidth="0" Classes.break="{Binding IsBreakInterval}"
-                             Minimum="0" Maximum="1" Value="{Binding Progress}"
-                             Height="3" MinHeight="3" CornerRadius="2"
-                             Background="#22FFFFFF" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Classes="digits"
-                           Text="{Binding GoalForecastText}" IsVisible="{Binding HasGoalForecast}"
-                           Foreground="{Binding #Root.TextBrush}"
-                           FontSize="10" Opacity="0.7" Margin="10,0,0,0" VerticalAlignment="Center" />
-            </Grid>
-
-            <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6"
-                        Classes="controls" Classes.concealed="{Binding !#Root.ControlsVisible}">
-                <Button Classes="chrome action" Content="{Binding SkipLabel}"
-                        Command="{Binding SkipCommand}" IsVisible="{Binding CanSkip}" />
-                <Button Classes="chrome action" Content="{Binding StartLabel}"
-                        Command="{Binding StartCommand}" IsVisible="{Binding CanStart}" />
-                <Button Classes="chrome action" Content="{Binding PauseLabel}"
-                        Command="{Binding PauseCommand}" IsVisible="{Binding CanPause}" />
-                <Button Classes="chrome action" Content="{Binding StopLabel}"
-                        Command="{Binding StopCommand}" IsVisible="{Binding CanStop}" />
-            </StackPanel>
-        </Grid>
+        </Panel>
+        <c:CompanionView x:Name="Pal" IsVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" />
     </Panel>
 </w:TimerWindowBase>

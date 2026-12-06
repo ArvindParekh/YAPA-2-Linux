@@ -59,7 +59,8 @@ public partial class HubWindow : Window, INotifyPropertyChanged, IFilePicker
         [
             new TimerPageViewModel(bs.Resolve<PomodoroEngineSettings>(), bs.Resolve<GeneralSettings>()),
             new AppearancePageViewModel(bs.Resolve<AvaloniaYapaThemeSettings>(), bs.Resolve<AvaloniaThemeSettings>(),
-                bs.Resolve<YAPA.Avalonia.Assistant.TimerLooks>(), bs.Resolve<TimerTexts>()),
+                bs.Resolve<YAPA.Avalonia.Assistant.TimerLooks>(), bs.Resolve<TimerTexts>(),
+                bs.Resolve<YAPA.Avalonia.Companion.CompanionService>(), bs.Resolve<YAPA.Avalonia.ViewModels.TimerViewModel>()),
             bs.Resolve<SoundsPageFactory>().Create(),
             new AssistantPageViewModel(bs.Resolve<YAPA.Avalonia.Assistant.AssistantSettings>(), bs.Resolve<YAPA.Avalonia.Assistant.AssistantMemory>(),
                 bs.Resolve<YAPA.Avalonia.Assistant.Scheduler>(), bs.Resolve<YAPA.Avalonia.Assistant.ClaudeAccount>()),

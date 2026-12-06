@@ -20,6 +20,9 @@ public sealed class AppBootstrapper : IDisposable
 
     public T Resolve<T>() where T : notnull => _provider.GetRequiredService<T>();
 
+    /// <summary>The service, or null where it isn't registered (previews built outside the app).</summary>
+    public T? TryResolve<T>() where T : class => _provider.GetService<T>();
+
     public AppBootstrapper()
     {
         var services = new ServiceCollection();
@@ -46,6 +49,8 @@ public sealed class AppBootstrapper : IDisposable
         services.AddSingleton<Dashboard>();
         services.AddSingleton<SnapshotService>(sp => new SnapshotService(sp.GetRequiredService<IPomodoroEngine>(), sp.GetRequiredService<IClock>(), sp.GetRequiredService<IJson>()));
         services.AddSingleton<NewDayPrompt>();
+        services.AddSingleton<YAPA.Avalonia.Companion.CompanionSettings>();
+        services.AddSingleton<YAPA.Avalonia.Companion.CompanionService>();
 
         // ── Effects of timer transitions ─────────────────────────────────────
         services.AddSingleton<SoundSettings>();

@@ -30,7 +30,7 @@ public sealed class SettingsCatalog
 
     public SettingsCatalog(PomodoroEngineSettings engine, GeneralSettings general, AvaloniaYapaThemeSettings look,
         AvaloniaThemeSettings themes, AmbienceSettings ambience, SoundSettings sounds, AssistantSettings assistant,
-        AvaloniaMusicPlayerSettings music, TimerTexts texts)
+        AvaloniaMusicPlayerSettings music, TimerTexts texts, YAPA.Avalonia.Companion.CompanionSettings? companion = null)
     {
         var entries = new List<SettingEntry>
         {
@@ -184,6 +184,18 @@ public sealed class SettingsCatalog
         entries.Add(Text("text.quote", "For the Motivational theme: a quote of the user's own, shown instead of the rotating ones; \"\" for those.",
             160, () => texts.Quote, v => texts.Quote = v));
 
+        // ── The companion ───────────────────────────────────────────────────
+        if (companion != null)
+        {
+            entries.Add(Bool("companion.show", "The companion: a little character that sits on top of the timer in every theme. It writes each pomodoro in a notebook, drinks tea on breaks, stacks the day's finished notebooks beside it, sleeps at night, and the sprout on its head grows with all the focus ever recorded.",
+                () => companion.Enabled, v => companion.Enabled = v));
+            entries.Add(Text("companion.name", "The companion's name.", YAPA.Avalonia.Companion.CompanionSettings.MaxNameLength,
+                () => companion.Name, v => companion.Name = v));
+            entries.Add(Choice("companion.side", "Which end of the timer the companion sits on.", [("left", "the left end"), ("right", "the right end")],
+                () => companion.Side == YAPA.Avalonia.Companion.CompanionSide.Right ? "right" : "left",
+                v => companion.Side = v == "right" ? YAPA.Avalonia.Companion.CompanionSide.Right : YAPA.Avalonia.Companion.CompanionSide.Left));
+        }
+
         // ── Look details ────────────────────────────────────────────────────
         entries.Add(Choice("appearance.digit_weight", "How heavy the digits are.",
             AvaloniaYapaThemeSettings.DigitWeights.Select(w => (w, w)).ToArray(), () => look.DigitWeight, v => look.DigitWeight = v));
@@ -252,6 +264,9 @@ public sealed class SettingsCatalog
         ["ambience.wind_down"] = "wind-down",
         ["appearance.theme"] = "theme",
         ["appearance.palette"] = "theme colours",
+        ["companion.show"] = "companion",
+        ["companion.name"] = "companion's name",
+        ["companion.side"] = "companion's seat",
         ["appearance.size"] = "timer size",
         ["appearance.opacity"] = "timer opacity",
         ["appearance.text_color"] = "text colour",

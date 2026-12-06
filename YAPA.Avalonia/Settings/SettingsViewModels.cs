@@ -144,10 +144,21 @@ public sealed class AppearancePageViewModel : SettingsPageViewModel
     private readonly YAPA.Avalonia.Assistant.TimerLooks? _looks;
     private readonly TimerTexts? _texts;
 
+    private readonly YAPA.Avalonia.Companion.CompanionService? _companion;
+
     public AppearancePageViewModel(AvaloniaYapaThemeSettings s, AvaloniaThemeSettings themes,
-        YAPA.Avalonia.Assistant.TimerLooks? looks = null, TimerTexts? texts = null)
+        YAPA.Avalonia.Assistant.TimerLooks? looks = null, TimerTexts? texts = null,
+        YAPA.Avalonia.Companion.CompanionService? companion = null, YAPA.Avalonia.ViewModels.TimerViewModel? timer = null)
     {
         this.s = s;
+        _companion = companion;
+        CompanionTimer = timer;
+        if (_companion != null)
+        {
+            _companionName = _companion.Settings.Name;
+            _companion.Settings.PropertyChanged += OnCompanionChanged;
+            _companion.Changed += OnCompanionGrew;
+        }
         this.themes = themes;
         _looks = looks;
         _texts = texts;
@@ -218,7 +229,86 @@ public sealed class AppearancePageViewModel : SettingsPageViewModel
     {
         if (_looks != null) _looks.Changed -= RefreshLooks;
         themes.PropertyChanged -= OnThemeChanged;
+        if (_companion != null)
+        {
+            _companion.Settings.PropertyChanged -= OnCompanionChanged;
+            _companion.Changed -= OnCompanionGrew;
+        }
     }
+
+    // ── Companion ────────────────────────────────────────────────────────
+    private string _companionName = "";
+
+    public bool HasCompanion => _companion != null;
+
+    /// <summary>The live timer, so the preview is the same companion, doing what it's doing on the timer.</summary>
+    public YAPA.Avalonia.ViewModels.TimerViewModel? CompanionTimer { get; }
+
+    public bool CompanionEnabled
+    {
+        get => _companion?.Settings.Enabled ?? false;
+        set { if (_companion != null) _companion.Settings.Enabled = value; }
+    }
+
+    /// <summary>
+    /// The name as typed. A blank field isn't saved (it would snap back to the default mid-edit);
+    /// the companion keeps its last name until there's a new one.
+    /// </summary>
+    public string CompanionName
+    {
+        get => _companionName;
+        set
+        {
+            _companionName = value ?? "";
+            if (_companion != null && !string.IsNullOrWhiteSpace(_companionName)) _companion.Settings.Name = _companionName;
+            OnPropertyChanged();
+        }
+    }
+
+    public IReadOnlyList<string> CompanionSides { get; } = ["On the left", "On the right"];
+
+    public int CompanionSideIndex
+    {
+        get => _companion?.Settings.Side == YAPA.Avalonia.Companion.CompanionSide.Right ? 1 : 0;
+        set { if (_companion != null) _companion.Settings.Side = value == 1 ? YAPA.Avalonia.Companion.CompanionSide.Right : YAPA.Avalonia.Companion.CompanionSide.Left; }
+    }
+
+    public YAPA.Avalonia.Companion.CompanionSide CompanionSide => _companion?.Settings.Side ?? default;
+
+    public string CompanionTitle => _companion?.Settings.Name ?? "";
+
+    public global::Avalonia.Layout.HorizontalAlignment CompanionAlignment =>
+        CompanionSide == YAPA.Avalonia.Companion.CompanionSide.Right ? global::Avalonia.Layout.HorizontalAlignment.Right : global::Avalonia.Layout.HorizontalAlignment.Left;
+
+    /// <summary>The preview grows from its seat (the seat line, at the character's middle), so it stays seated.</summary>
+    public global::Avalonia.RelativePoint CompanionScaleOrigin => new(
+        (CompanionSide == YAPA.Avalonia.Companion.CompanionSide.Right ? YAPA.Avalonia.Companion.CompanionView.DesignWidth - 36 : 36) / YAPA.Avalonia.Companion.CompanionView.DesignWidth,
+        YAPA.Avalonia.Companion.CompanionView.SeatFromTop / YAPA.Avalonia.Companion.CompanionView.DesignHeight, global::Avalonia.RelativeUnit.Relative);
+
+    /// <summary>Dimmed while it's switched off, so the preview says so.</summary>
+    public double CompanionPreviewOpacity => CompanionEnabled ? 1 : 0.35;
+
+    public string CompanionGrowth => _companion?.GrowthSummary ?? "";
+
+    private void OnCompanionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(CompanionEnabled));
+        OnPropertyChanged(nameof(CompanionSideIndex));
+        OnPropertyChanged(nameof(CompanionSide));
+        OnPropertyChanged(nameof(CompanionAlignment));
+        OnPropertyChanged(nameof(CompanionScaleOrigin));
+        OnPropertyChanged(nameof(CompanionPreviewOpacity));
+        OnPropertyChanged(nameof(CompanionTitle));
+        if (e.PropertyName == nameof(YAPA.Avalonia.Companion.CompanionSettings.Name) && _companion != null
+            && !string.Equals(_companionName.Trim(), _companion.Settings.Name, StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(_companionName))
+        {
+            // Renamed elsewhere (Ask YAPA): the field follows.
+            _companionName = _companion.Settings.Name;
+            OnPropertyChanged(nameof(CompanionName));
+        }
+    }
+
+    private void OnCompanionGrew() => OnPropertyChanged(nameof(CompanionGrowth));
 
     // ── Themes and palettes ──────────────────────────────────────────────
     public IReadOnlyList<ThemeSection> ThemeSections { get; }
@@ -415,6 +505,12 @@ public sealed class AppearancePageViewModel : SettingsPageViewModel
     {
         s.ResetToDefaults();
         themes.ResetToDefaults();
+        // The companion comes back to its seat; its name is its own, so it keeps it.
+        if (_companion != null)
+        {
+            _companion.Settings.Enabled = true;
+            _companion.Settings.Side = YAPA.Avalonia.Companion.CompanionSide.Left;
+        }
     }
 
     private static string? Match(IReadOnlyList<string> palette, Color color)

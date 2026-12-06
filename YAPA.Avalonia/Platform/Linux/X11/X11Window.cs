@@ -202,23 +202,26 @@ public static class X11Window
     /// card to grow into) would otherwise swallow.
     /// </summary>
     public static bool SetInputRegion(IntPtr xid, (int X, int Y, int Width, int Height)? region)
+        => region is { } r ? SetInputRegion(xid, [r]) : Run(xid, nameof(SetInputRegion), display =>
+            XShape.XShapeCombineMask(display, xid, XShape.ShapeInput, 0, 0, IntPtr.Zero, XShape.ShapeSet));
+
+    /// <summary>The input region as several rectangles (a face and the companion sitting on it).</summary>
+    public static bool SetInputRegion(IntPtr xid, IReadOnlyList<(int X, int Y, int Width, int Height)> regions)
         => Run(xid, nameof(SetInputRegion), display =>
         {
-            if (region is { } r)
+            var rects = new XRectangle[regions.Count];
+            for (var i = 0; i < rects.Length; i++)
             {
-                var rect = new XRectangle
+                var r = regions[i];
+                rects[i] = new XRectangle
                 {
                     x = (short)Math.Clamp(r.X, short.MinValue, short.MaxValue),
                     y = (short)Math.Clamp(r.Y, short.MinValue, short.MaxValue),
                     width = (ushort)Math.Clamp(r.Width, 0, ushort.MaxValue),
                     height = (ushort)Math.Clamp(r.Height, 0, ushort.MaxValue),
                 };
-                XShape.XShapeCombineRectangles(display, xid, XShape.ShapeInput, 0, 0, [rect], 1, XShape.ShapeSet, XShape.Unsorted);
             }
-            else
-            {
-                XShape.XShapeCombineMask(display, xid, XShape.ShapeInput, 0, 0, IntPtr.Zero, XShape.ShapeSet);
-            }
+            XShape.XShapeCombineRectangles(display, xid, XShape.ShapeInput, 0, 0, rects, rects.Length, XShape.ShapeSet, XShape.Unsorted);
         });
 
     /// <summary>
