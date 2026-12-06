@@ -20,6 +20,8 @@ public partial class InsightsView : UserControl
 
     private static void OpenDay(DateOnly date) => App.Bootstrapper?.Resolve<YAPA.Avalonia.Services.AppNavigator>().ShowDay(date);
 
+    private void OnWrappedClick(object? sender, RoutedEventArgs e) => App.Bootstrapper?.Resolve<YAPA.Avalonia.Services.AppNavigator>().ShowWrapped();
+
     private void OnDayBarClick(object? sender, RoutedEventArgs e)
     {
         if (sender is Button { DataContext: DayBar bar }) OpenDay(bar.Date);

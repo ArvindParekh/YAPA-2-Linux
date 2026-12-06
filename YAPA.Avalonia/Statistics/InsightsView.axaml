@@ -117,9 +117,20 @@
                     <TextBlock Classes="title" Text="Insights" />
                     <TextBlock Classes="subtitle" Text="{Binding GoalText}" IsVisible="{Binding HasGoal}" />
                 </StackPanel>
-                <ComboBox Grid.Column="1" VerticalAlignment="Center" MinWidth="180"
-                          ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
-                          IsVisible="{Binding HasMultipleProfiles}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <ComboBox MinWidth="180" ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
+                              IsVisible="{Binding HasMultipleProfiles}" />
+                    <!-- The month (or year) told as a story. -->
+                    <Button Click="OnWrappedClick" Padding="14,7,15,8" CornerRadius="10" Cursor="Hand" AutomationProperties.Name="Wrapped">
+                        <Button.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                <GradientStop Offset="0" Color="#FFFF7A4D" />
+                                <GradientStop Offset="1" Color="#FFF2789F" />
+                            </LinearGradientBrush>
+                        </Button.Background>
+                        <TextBlock Text="Wrapped" FontSize="13" FontWeight="SemiBold" Foreground="White" />
+                    </Button>
+                </StackPanel>
             </Grid>
 
             <ProgressBar Minimum="0" Maximum="1" Value="{Binding GoalProgress}" Height="5" MinHeight="5"

@@ -132,6 +132,30 @@ public sealed class JournalService : IDisposable
     private CancellationTokenSource? _pendingWrite;
 
     /// <summary>
+    /// Everything Wrapped counts: every pomodoro in the history (written up or not), with the projects and
+    /// title its day's write-up gave it, and each written day's headline. Reads the database: off the UI thread.
+    /// </summary>
+    public (IReadOnlyList<YAPA.Shared.Wrapped.WrappedPomodoro> Pomodoros, IReadOnlyDictionary<DateOnly, string> Headlines) WrappedMaterial()
+    {
+        var days = _store.Days();
+        var written = days.SelectMany(d => d.Summary.Pomodoros).Where(p => p.PomodoroId > 0)
+            .GroupBy(p => p.PomodoroId).ToDictionary(g => g.Key, g => g.Last());
+        var titles = _store.Titles(written.Keys);
+        var pomodoros = new List<YAPA.Shared.Wrapped.WrappedPomodoro>();
+        foreach (var record in _history.All())
+        {
+            var minutes = Math.Max(0, record.DurationMin) * Math.Max(1, record.Count);
+            if (minutes == 0) continue;
+            var end = DateTime.SpecifyKind(record.DateTime, DateTimeKind.Utc);
+            written.TryGetValue(record.Id, out var summary);
+            var title = titles.TryGetValue(record.Id, out var own) ? own : summary?.Title;
+            pomodoros.Add(new(end.AddMinutes(-minutes), minutes, summary?.Projects ?? [], title));
+        }
+        var headlines = days.Where(d => d.Summary.Headline.Length > 0).ToDictionary(d => d.Day, d => d.Summary.Headline);
+        return (pomodoros, headlines);
+    }
+
+    /// <summary>
     /// Every written-up pomodoro, for the work graph: its title (or the name the user gave it), detail and
     /// projects from the day's write-up, its time and length from the history. Off the record, forgotten
     /// and untitled pomodoros have no title here and so stay out of the graph.

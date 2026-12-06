@@ -169,6 +169,9 @@ public sealed class WorkGraph
 
     // ── Threads: titles that share words ────────────────────────────────────
 
+    /// <summary>Words that say nothing about what the work was ("the", "worked", "session").</summary>
+    public static bool IsFiller(string lowerWord) => StopWords.Contains(lowerWord);
+
     private static readonly HashSet<string> StopWords = new(StringComparer.Ordinal)
     {
         "a", "an", "and", "the", "of", "to", "in", "on", "for", "with", "from", "at", "by", "into", "onto", "over",
@@ -176,6 +179,7 @@ public sealed class WorkGraph
         "is", "was", "it", "its", "his", "her", "their", "my", "your", "this", "that", "these", "those",
         "work", "worked", "working", "started", "start", "finished", "finish", "continued", "kept", "did", "doing",
         "making", "made", "got", "get", "went", "time", "bit", "lot", "few", "small", "quick", "day", "session",
+        "added", "fixed", "reviewed", "watched", "browsing", "browsed", "checked", "wrote", "planned", "looked", "read",
     };
 
     /// <summary>A title's words for comparing: lower case, no stop words, a crude stem so "fixes" meets "fixed".</summary>
@@ -191,7 +195,8 @@ public sealed class WorkGraph
         return words;
     }
 
-    private static string Stem(string w)
+    /// <summary>A crude stem ("fixes", "fixed" → "fix"): good enough to tell titles about the same thing.</summary>
+    public static string Stem(string w)
     {
         foreach (var suffix in new[] { "ing", "ed", "es", "s" })
             if (w.Length > suffix.Length + 3 && w.EndsWith(suffix, StringComparison.Ordinal)) return w[..^suffix.Length];

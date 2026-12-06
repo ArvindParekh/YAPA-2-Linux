@@ -1,0 +1,380 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:w="using:YAPA.Avalonia.Wrapped"
+        x:Class="YAPA.Avalonia.Wrapped.WrappedWindow"
+        x:DataType="w:WrappedViewModel"
+        Title="YAPA Wrapped"
+        Width="432" Height="743" CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        SystemDecorations="None" Background="Transparent" TransparencyLevelHint="Transparent"
+        FontFamily="{StaticResource UiFont}"
+        TextOptions.TextRenderingMode="Antialias">
+
+    <!--
+      Wrapped: a story in eight portrait cards (9:16). Click the right of a card or press → for the next,
+      the left or ← for the one before; Esc closes. The cards are drawn without the controls on top, so
+      "Save as images" writes exactly what's seen.
+    -->
+    <Window.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Width" Value="400" />
+            <Setter Property="Height" Value="711" />
+            <Setter Property="CornerRadius" Value="26" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="Padding" Value="34,84,34,40" />
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+        </Style>
+        <!-- Saved images are full-bleed, like a phone's story. -->
+        <Style Selector="Panel.export > Border.card">
+            <Setter Property="CornerRadius" Value="0" />
+        </Style>
+        <Style Selector="TextBlock.eyebrow">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="#B3FFFFFF" />
+            <Setter Property="LetterSpacing" Value="0.2" />
+        </Style>
+        <Style Selector="TextBlock.huge">
+            <Setter Property="FontSize" Value="112" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="-5" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="LineHeight" Value="112" />
+        </Style>
+        <Style Selector="TextBlock.big">
+            <Setter Property="FontSize" Value="46" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="-1.6" />
+            <Setter Property="LineHeight" Value="50" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.lead">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="LetterSpacing" Value="-0.4" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.note">
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="Foreground" Value="#99FFFFFF" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="19" />
+        </Style>
+        <Style Selector="TextBlock.statValue">
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="-0.8" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+        </Style>
+        <Style Selector="TextBlock.statLabel">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="#A6FFFFFF" />
+        </Style>
+        <!-- Each card's content rises into place as it arrives. -->
+        <Style Selector="StackPanel.rise, Grid.rise">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="RenderTransform" Value="translateY(14px)" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.45" Easing="CubicEaseOut" />
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.5" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="StackPanel.rise.in, Grid.rise.in">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="RenderTransform" Value="translateY(0px)" />
+        </Style>
+
+        <Style Selector="Button.chrome">
+            <Setter Property="Background" Value="#26000000" />
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="12,5,12,6" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.chrome:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#40000000" />
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+        </Style>
+        <Style Selector="Button.save">
+            <Setter Property="Background" Value="#FFFFFFFF" />
+            <Setter Property="Foreground" Value="#FF0B0B0E" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="Padding" Value="20,10,20,11" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.save:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FFEDEDEF" />
+            <Setter Property="Foreground" Value="#FF0B0B0E" />
+        </Style>
+    </Window.Styles>
+
+    <Panel Margin="16">
+        <!-- The cards, drawn alone (this is what's saved). -->
+        <Panel x:Name="Cards" PointerPressed="OnCardPressed" Cursor="Hand" VerticalAlignment="Top" HorizontalAlignment="Center">
+
+            <!-- 1. The hours. -->
+            <Border Classes="card" IsVisible="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=0}">
+                <Border.Background>
+                    <RadialGradientBrush Center="80%,10%" GradientOrigin="80%,10%" RadiusX="120%" RadiusY="90%">
+                        <GradientStop Offset="0" Color="#FFFF7A4D" />
+                        <GradientStop Offset="0.45" Color="#FFB83A1E" />
+                        <GradientStop Offset="1" Color="#FF2A0D08" />
+                    </RadialGradientBrush>
+                </Border.Background>
+                <Grid Classes="rise" Classes.in="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=0}" RowDefinitions="Auto,*,Auto">
+                    <TextBlock Classes="eyebrow" Text="{Binding HeroEyebrow}" />
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,0,0,30">
+                        <TextBlock Classes="huge" FontSize="150" LineHeight="150" LetterSpacing="-8" Text="{Binding HeroHours}" Margin="-6,0,0,0" />
+                        <TextBlock Classes="lead" Text="{Binding HeroUnit}" Margin="2,4,0,0" />
+                    </StackPanel>
+                    <Grid Grid.Row="2" ColumnDefinitions="*,*,*">
+                        <StackPanel>
+                            <TextBlock Classes="statValue" Text="{Binding HeroPomodoros}" />
+                            <TextBlock Classes="statLabel" Text="pomodoros" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Classes="statValue" Text="{Binding HeroDays}" />
+                            <TextBlock Classes="statLabel" Text="days worked" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Classes="statValue" Text="{Binding HeroCompare}" />
+                            <TextBlock Classes="statLabel" Text="{Binding HeroCompareLabel}" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- 2. Where it went. -->
+            <Border Classes="card" IsVisible="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=1}">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#FF221A44" />
+                        <GradientStop Offset="1" Color="#FF0D0B1A" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid Classes="rise" Classes.in="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=1}" RowDefinitions="Auto,Auto,Auto,*,Auto">
+                    <TextBlock Classes="eyebrow" Text="Most of it went to" />
+                    <TextBlock Grid.Row="1" Classes="big" FontSize="52" LineHeight="56" Text="{Binding TopName}" Foreground="{Binding TopHue}" Margin="0,18,0,0"
+                               IsVisible="{Binding HasProjects}" />
+                    <StackPanel Grid.Row="2" Margin="0,10,0,0" IsVisible="{Binding HasProjects}">
+                        <TextBlock Classes="lead" Text="{Binding TopHours}" />
+                        <TextBlock Classes="note" Text="{Binding TopShare}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <ItemsControl Grid.Row="3" ItemsSource="{Binding RunnersUp}" VerticalAlignment="Bottom" Margin="0,0,0,26">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="w:WrappedProjectRow">
+                                <StackPanel Margin="0,0,0,14">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Hours}" FontSize="13.5" Foreground="#99FFFFFF" />
+                                    </Grid>
+                                    <Border Height="6" CornerRadius="3" Background="{Binding Hue}" Width="{Binding Width}" HorizontalAlignment="Left" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Grid.Row="4" Classes="note" Text="{Binding ProjectsNote}" />
+                </Grid>
+            </Border>
+
+            <!-- 3. The hour. -->
+            <Border Classes="card" IsVisible="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=2}">
+                <Border.Background>
+                    <RadialGradientBrush Center="20%,100%" GradientOrigin="20%,100%" RadiusX="130%" RadiusY="100%">
+                        <GradientStop Offset="0" Color="#FF2E6BFF" />
+                        <GradientStop Offset="0.55" Color="#FF14245C" />
+                        <GradientStop Offset="1" Color="#FF080B1C" />
+                    </RadialGradientBrush>
+                </Border.Background>
+                <Grid Classes="rise" Classes.in="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=2}" RowDefinitions="Auto,Auto,*,Auto">
+                    <TextBlock Classes="eyebrow" Text="You were sharpest at" />
+                    <TextBlock Grid.Row="1" Classes="huge" Text="{Binding PeakHour}" Margin="-3,14,0,0" FontSize="96" LineHeight="100" LetterSpacing="-4" />
+                    <ItemsControl Grid.Row="2" ItemsSource="{Binding Hours}" VerticalAlignment="Bottom" Height="190" Margin="0,0,0,18">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="w:WrappedBar">
+                                <Panel>
+                                    <Border Height="{Binding Height}" Background="{Binding Fill}" CornerRadius="3" Margin="1.5,0,1.5,22" VerticalAlignment="Bottom" ToolTip.Tip="{Binding Tip}" />
+                                    <TextBlock Text="{Binding Label}" FontSize="10.5" Foreground="#80FFFFFF" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="0,0,-40,0" />
+                                </Panel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Grid.Row="3" Classes="note" Text="{Binding EarlyLate}" />
+                </Grid>
+            </Border>
+
+            <!-- 4. The day of the week. -->
+            <Border Classes="card" IsVisible="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=3}">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Offset="0" Color="#FF0E3D38" />
+                        <GradientStop Offset="1" Color="#FF061614" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid Classes="rise" Classes.in="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=3}" RowDefinitions="Auto,Auto,*,Auto">
+                    <TextBlock Classes="eyebrow" Text="Your best day of the week" />
+                    <TextBlock Grid.Row="1" Classes="big" FontSize="64" LineHeight="68" Text="{Binding BestWeekday}" Foreground="#FF3DD6A3" Margin="0,14,0,0" />
+                    <ItemsControl Grid.Row="2" ItemsSource="{Binding Weekdays}" VerticalAlignment="Bottom" Height="230" Margin="0,0,0,18">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="w:WrappedBar">
+                                <Panel>
+                                    <Border Height="{Binding Height}" Background="{Binding Fill}" CornerRadius="8" Margin="5,0,5,26" VerticalAlignment="Bottom" ToolTip.Tip="{Binding Tip}" />
+                                    <TextBlock Text="{Binding Label}" FontSize="13" FontWeight="Medium" Foreground="#A6FFFFFF" VerticalAlignment="Bottom" HorizontalAlignment="Center" />
+                                </Panel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Grid.Row="3" Classes="note" Text="{Binding WeekdayNote}" />
+                </Grid>
+            </Border>
+
+            <!-- 5. The biggest day. -->
+            <Border Classes="card" IsVisible="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=4}">
+                <Border.Background>
+                    <RadialGradientBrush Center="50%,0%" GradientOrigin="50%,0%" RadiusX="120%" RadiusY="80%">
+                        <GradientStop Offset="0" Color="#FFF5B544" />
+                        <GradientStop Offset="0.5" Color="#FF7A4A0E" />
+                        <GradientStop Offset="1" Color="#FF1E1205" />
+                    </RadialGradientBrush>
+                </Border.Background>
+                <Grid Classes="rise" Classes.in="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=4}" RowDefinitions="Auto,Auto,Auto,*">
+                    <TextBlock Classes="eyebrow" Text="Your biggest day" />
+                    <TextBlock Grid.Row="1" Classes="big" Text="{Binding BestDate}" Margin="0,16,0,0" />
+                    <TextBlock Grid.Row="2" Classes="lead" Text="{Binding BestNumbers}" Foreground="#E6FFFFFF" Margin="0,12,0,0" />
+                    <TextBlock Grid.Row="3" Text="{Binding BestHeadline}" IsVisible="{Binding HasBestHeadline}" FontFamily="{StaticResource SerifFont}" FontStyle="Italic"
+                               FontSize="34" LineHeight="40" TextWrapping="Wrap" VerticalAlignment="Bottom" Foreground="#F2FFFFFF" />
+                </Grid>
+            </Border>
+
+            <!-- 6. The streak. -->
+            <Border Classes="card" IsVisible="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=5}">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#FF123A2B" />
+                        <GradientStop Offset="1" Color="#FF07140F" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid Classes="rise" Classes.in="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=5}" RowDefinitions="Auto,Auto,Auto,*">
+                    <TextBlock Classes="eyebrow" Text="Your longest streak" />
+                    <TextBlock Grid.Row="1" Classes="huge" FontSize="150" LineHeight="150" LetterSpacing="-8" Text="{Binding Streak}" Foreground="#FF3DD6A3" Margin="-6,8,0,0" />
+                    <StackPanel Grid.Row="2">
+                        <TextBlock Classes="lead" Text="{Binding StreakUnit}" />
+                        <TextBlock Classes="note" Text="{Binding StreakDates}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="3" VerticalAlignment="Bottom" IsVisible="{Binding HasCalendar}">
+                    <ItemsControl ItemsSource="{Binding WeekdayInitials}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Text="{Binding}" FontSize="11" Foreground="#80FFFFFF" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding Calendar}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="w:WrappedCalendarDay">
+                                <Border Height="36" Margin="3" CornerRadius="9" IsVisible="{Binding InMonth}"
+                                        Background="{Binding, Converter={x:Static w:WrappedWindow.DayFill}}">
+                                    <TextBlock Text="{Binding Number}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Foreground="{Binding, Converter={x:Static w:WrappedWindow.DayInk}}" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 7. In your words. -->
+            <Border Classes="card" IsVisible="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=6}">
+                <Border.Background>
+                    <RadialGradientBrush Center="100%,50%" GradientOrigin="100%,50%" RadiusX="130%" RadiusY="100%">
+                        <GradientStop Offset="0" Color="#FFF2789F" />
+                        <GradientStop Offset="0.5" Color="#FF6A1B3A" />
+                        <GradientStop Offset="1" Color="#FF1A0710" />
+                    </RadialGradientBrush>
+                </Border.Background>
+                <Grid Classes="rise" Classes.in="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=6}" RowDefinitions="Auto,*,Auto">
+                    <TextBlock Classes="eyebrow" Text="In your words" />
+                    <ItemsControl Grid.Row="1" ItemsSource="{Binding Words}" VerticalAlignment="Center" IsVisible="{Binding HasWords}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="w:WrappedWord">
+                                <TextBlock Text="{Binding Text}" FontSize="{Binding Size}" Opacity="{Binding Opacity}" FontWeight="SemiBold"
+                                           LetterSpacing="-0.6" Margin="0,0,14,6" VerticalAlignment="Bottom" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Grid.Row="2" Classes="note" Text="The words that came up most in what Your day wrote." />
+                </Grid>
+            </Border>
+
+            <!-- 8. Send-off. -->
+            <Border Classes="card" Background="#FF0D0D10" IsVisible="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=7}">
+                <Panel>
+                    <!-- A soft light in the top project's colour: a gradient, so a saved image keeps it too. -->
+                    <Ellipse Width="640" Height="640" Margin="-250,-150,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Offset="0" Color="{Binding OutroGlowColor}" />
+                                <GradientStop Offset="1" Color="{Binding OutroGlowFade}" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Grid Classes="rise" Classes.in="{Binding Card, Converter={x:Static w:WrappedWindow.Is}, ConverterParameter=7}" RowDefinitions="*,Auto,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="big" FontSize="54" LineHeight="58" Text="{Binding OutroTitle}" />
+                            <TextBlock Classes="lead" Text="{Binding OutroNext}" Foreground="#B3FFFFFF" Margin="0,14,0,0" />
+                        </StackPanel>
+                        <Button x:Name="SaveButton" Grid.Row="1" Classes="save" Content="Save these as images" Click="OnSave" />
+                        <TextBlock Grid.Row="2" Classes="note" Text="{Binding SavedTo}" Margin="0,10,0,0" />
+                    </Grid>
+                </Panel>
+            </Border>
+        </Panel>
+
+        <!-- The controls over the cards: progress, period, close. Not in the saved images. -->
+        <StackPanel x:Name="Chrome" VerticalAlignment="Top" Width="368" HorizontalAlignment="Center" Margin="0,14,0,0" Spacing="12">
+            <ItemsControl ItemsSource="{Binding Progress}" IsHitTestVisible="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:Double">
+                        <Border Height="3" CornerRadius="1.5" Margin="2,0" Background="{Binding, Converter={x:Static w:WrappedWindow.BarFill}}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="*,Auto">
+                <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Choice}" Background="#26000000" BorderThickness="0"
+                          CornerRadius="16" MinHeight="0" Padding="12,4,8,5" FontSize="13" FontWeight="Medium" Foreground="White" />
+                <Button Grid.Column="1" Classes="chrome" Click="OnClose" AutomationProperties.Name="Close" Padding="9">
+                    <Path Data="M 1.5 1.5 L 9.5 9.5 M 9.5 1.5 L 1.5 9.5" Stroke="White" StrokeThickness="1.8" StrokeLineCap="Round" Width="11" Height="11" />
+                </Button>
+            </Grid>
+        </StackPanel>
+    </Panel>
+</Window>

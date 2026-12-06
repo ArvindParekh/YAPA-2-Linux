@@ -106,6 +106,23 @@ public sealed class AppNavigator : IAppNavigator
         Present(hub);
     }
 
+    private YAPA.Avalonia.Wrapped.WrappedWindow? _wrapped;
+
+    /// <summary>Wrapped: the month (or year) as a story. One at a time; asking again brings it forward.</summary>
+    public void ShowWrapped()
+    {
+        if (_wrapped != null)
+        {
+            _wrapped.Activate();
+            return;
+        }
+        var vm = new YAPA.Avalonia.Wrapped.WrappedViewModel(App.Bootstrapper!.Resolve<YAPA.Avalonia.Journal.JournalService>());
+        _wrapped = new YAPA.Avalonia.Wrapped.WrappedWindow { DataContext = vm };
+        _wrapped.Closed += (_, _) => _wrapped = null;
+        _wrapped.Show();
+        _ = vm.LoadAsync();
+    }
+
     /// <summary>The graph of what you've worked on.</summary>
     public void ShowGraph()
     {

@@ -112,6 +112,14 @@ appearance over the whole history, so they hold in any range. The layout is d3-f
 Barnes–Hut repulsion, a weak pull to the middle, cooling) and stops when settled, so a still graph costs
 nothing. It reads the journal's stored write-ups and the history: nothing is sent anywhere.
 
+**Wrapped** (`Wrapped/`, numbers in `YAPA.Shared/Wrapped/WrappedStats`). Insights → Wrapped, or "wrapped"
+in the command bar: a month or a year as eight portrait story cards. The hours (and against the period
+before, or hours a day worked), where they went (a pomodoro on two projects gives each half), the hour and
+the weekday you work best, your biggest day with its journal headline, your longest streak on a calendar,
+the words of your titles, and a send-off in the top project's colour. Click the right of a card or press →
+for the next. "Save these as images" writes each as 1080 × 1920 PNG to Pictures/YAPA Wrapped/(period).
+Early in a month it opens on the month just gone. All local: nothing is asked of Claude.
+
 **Hub** (`Hub/HubWindow`). It is the old Settings window, grown: a 248 px sidebar and a
 content area with its own title bar (no system decorations; drag and double-click on the
 bar, resize grips at the edges). Your day and Insights are now `UserControl`s

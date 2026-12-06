@@ -72,6 +72,7 @@ public static class PaletteActions
         // Places.
         list.Add(new("Today", "day journal today what did i do your day", Icons.Sun, () => navigator.ShowDay(), GoGroup, "Ctrl D"));
         list.Add(new("This week", "week journal review summary", Icons.Calendar, navigator.ShowWeek, GoGroup));
+        list.Add(new("Wrapped", "wrapped recap month year review story summary spotify", Icons.Calendar, navigator.ShowWrapped, GoGroup));
         list.Add(new("Graph", "graph map projects network connections clusters obsidian what have i worked on", Icons.Bars, navigator.ShowGraph, GoGroup, "G G"));
         list.Add(new("Insights", "insights statistics stats history heatmap streak chart", Icons.Bars, navigator.ShowStatistics, GoGroup, "Ctrl I"));
 

@@ -222,6 +222,32 @@ public class UiSmokeTests
     });
 
     [TestMethod]
+    public void Wrapped_opens_and_steps_through_its_cards() => OnUi(() =>
+    {
+        var vm = new YAPA.Avalonia.Wrapped.WrappedViewModel(App.Bootstrapper!.Resolve<YAPA.Avalonia.Journal.JournalService>());
+        var window = new YAPA.Avalonia.Wrapped.WrappedWindow { DataContext = vm };
+        window.Show();
+        // The load finishes on this (the UI) thread: pump it rather than block it.
+        var load = vm.LoadAsync();
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        while (!load.IsCompleted && waited.Elapsed < TimeSpan.FromSeconds(10))
+        {
+            Dispatcher.UIThread.RunJobs();
+            Thread.Sleep(10);
+        }
+        Assert.IsTrue(load.IsCompletedSuccessfully, "Wrapped loaded");
+        for (var i = 0; i < YAPA.Avalonia.Wrapped.WrappedViewModel.CardCount; i++)
+        {
+            Assert.AreEqual(i, vm.Card);
+            Render(window, $"wrapped-{i + 1}");
+            vm.Next();
+            Dispatcher.UIThread.RunJobs();
+        }
+        Assert.IsTrue(vm.IsLast, "it stops on the last card");
+        window.Close();
+    });
+
+    [TestMethod]
     public void Every_hub_page_renders() => OnUi(() =>
     {
         var window = new HubWindow { Width = 1100, Height = 760 };
