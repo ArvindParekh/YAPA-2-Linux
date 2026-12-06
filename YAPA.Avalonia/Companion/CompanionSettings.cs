@@ -38,6 +38,13 @@ public sealed class CompanionSettings : IPluginSettings, INotifyPropertyChanged
         set => Set(Clean(value) is { Length: > 0 } name ? name : DefaultName);
     }
 
+    /// <summary>Which character it is: a key of <see cref="Art.CompanionArts"/> (line, cat, dog, eyes, sprout).</summary>
+    public string Character
+    {
+        get => Art.CompanionArts.Find(_s.Get(nameof(Character), Art.CompanionArts.DefaultKey)).Key;
+        set => Set(Art.CompanionArts.Find(value).Key);
+    }
+
     public CompanionSide Side
     {
         get => _s.Get(nameof(Side), CompanionSide.Left);
@@ -57,6 +64,7 @@ public sealed class CompanionSettings : IPluginSettings, INotifyPropertyChanged
     {
         Enabled = true;
         Name = DefaultName;
+        Character = Art.CompanionArts.DefaultKey;
         Side = CompanionSide.Left;
     }
 }

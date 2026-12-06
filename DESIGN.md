@@ -82,18 +82,29 @@ next theme (Shift back); the command bar knows every theme by name; Ask YAPA has
 `appearance.theme` and `appearance.palette`. A contrast test holds every palette to 4.5:1 for
 its text, which is how Mint ended up with dark numerals and Signal with deeper colours.
 
-**The companion** (`Companion/`, behaviour in `YAPA.Shared/Companion/CompanionBrain`). A small gumdrop
-with a sprout on its head that sits on the timer's top edge, in every theme (Classic and Motivational too).
-It lives the timer's day: it writes the pomodoro in a notebook (the pages fill with the progress), drinks
-tea on breaks, cheers with its arms up when an interval ends, holds the closed notebook when paused, and
-falls asleep at night or after 40 idle minutes. Each finished pomodoro flies onto a stack of notebooks
-beside it (today's count, piles of six). The sprout grows with all the focus ever recorded: a seed, leaves
-at 10 h, more at 50, a bud at 150, a flower at 400. Its eyes follow the pointer; a click makes it hop with
-a heart; off the record it wears shades. Settings → Appearance → Companion (on/off, name, which end);
-Ask YAPA has `companion.show`, `.name`, `.side`.
+**The companion** (`Companion/`, behaviour in `YAPA.Shared/Companion/CompanionBrain`, looks in `Companion/Art`).
+A small character that sits on the timer's top edge, in every theme (Classic and Motivational too). Five to
+choose from (Settings → Appearance → Companion, Ask YAPA's `companion.character`, or "dog companion" in the
+command bar):
+
+- **Line** (the default): a one-stroke figure in the timer's own text colour, so it belongs to every theme. It
+  types on a laptop while you focus, holds a coffee on breaks; a potted plant beside it grows with your hours.
+- **Cat**: a cream cat, tail over the edge. Kneads the notebook while you work, tea on breaks, a loaf at
+  night; its collar gets a bell, then a flower behind the ear.
+- **Dog**: a golden floppy-eared puppy. Studies the notebook with you, chews a bone on breaks with its tail
+  going; a collar, a tag, then a bandana.
+- **Eyes**: just a pair of eyes on the edge, lidded in the card's own colour (they follow Signal's changing
+  surface), so the timer itself seems to look. No stack, no growth.
+- **Pip**: the first one, a peach gumdrop whose sprout grows.
+
+Whichever it is, it lives the timer's day: works along with a pomodoro, rests on breaks, cheers when an
+interval ends, holds still when paused, and sleeps at night or after 40 idle minutes. Finished pomodoros
+fly onto a stack of notebooks beside it (piles of six); its growth follows all the focus ever recorded
+(stages at 10, 50, 150 and 400 h). Its eyes follow the pointer, a click makes it hop with a heart, and off
+the record it wears shades.
 
 How it's drawn: all vector, from the pose the brain gives each frame (pure, clocked from outside, unit
-tested). It is three layers (the character, the stack, a flying notebook) so a frame repaints as little as
+tested); a `CompanionArt` draws a pose its own way, given the timer's text and card colours. It is three layers (the character, the stack, a flying notebook) so a frame repaints as little as
 it can, and it only redraws when the picture changed, moving in spurts (a couple of seconds of writing,
 then a pause) rather than continuously. Breathing is only at rest. On software rendering that's about
 1.5 redraws a second while writing; the window grows upward for it (`Perch`) and the X11 input region

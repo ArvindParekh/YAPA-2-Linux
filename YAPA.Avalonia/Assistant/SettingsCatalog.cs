@@ -187,8 +187,11 @@ public sealed class SettingsCatalog
         // ── The companion ───────────────────────────────────────────────────
         if (companion != null)
         {
-            entries.Add(Bool("companion.show", "The companion: a little character that sits on top of the timer in every theme. It writes each pomodoro in a notebook, drinks tea on breaks, stacks the day's finished notebooks beside it, sleeps at night, and the sprout on its head grows with all the focus ever recorded.",
+            entries.Add(Bool("companion.show", "The companion: a little character that sits on top of the timer in every theme (companion.character picks which). It lives the timer's day (works along while a pomodoro runs, rests on breaks, cheers when an interval ends, sleeps at night), stacks the day's finished notebooks beside it, and grows with all the focus ever recorded.",
                 () => companion.Enabled, v => companion.Enabled = v));
+            entries.Add(Choice("companion.character", "Which character the companion is.",
+                YAPA.Avalonia.Companion.Art.CompanionArts.All.Select(a => (a.Key, $"{a.Name}: {a.Description}")).ToArray(),
+                () => companion.Character, v => companion.Character = v));
             entries.Add(Text("companion.name", "The companion's name.", YAPA.Avalonia.Companion.CompanionSettings.MaxNameLength,
                 () => companion.Name, v => companion.Name = v));
             entries.Add(Choice("companion.side", "Which end of the timer the companion sits on.", [("left", "the left end"), ("right", "the right end")],
@@ -266,6 +269,7 @@ public sealed class SettingsCatalog
         ["appearance.palette"] = "theme colours",
         ["companion.show"] = "companion",
         ["companion.name"] = "companion's name",
+        ["companion.character"] = "companion character",
         ["companion.side"] = "companion's seat",
         ["appearance.size"] = "timer size",
         ["appearance.opacity"] = "timer opacity",

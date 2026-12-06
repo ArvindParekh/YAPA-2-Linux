@@ -120,6 +120,13 @@ public static class PaletteActions
             list.Add(companion.Enabled
                 ? new($"Hide {name}", $"companion hide away remove pet character {name.ToLowerInvariant()}", Icons.EyeOff, () => companion.Enabled = false, ThemesGroup)
                 : new($"Show {name}", $"companion show bring back pet character {name.ToLowerInvariant()}", Icons.Sun, () => companion.Enabled = true, ThemesGroup));
+            foreach (var art in YAPA.Avalonia.Companion.Art.CompanionArts.All)
+            {
+                if (art.Key == companion.Character) continue;
+                var key = art.Key;
+                list.Add(new($"{art.Name} companion", $"companion character pet change switch {art.Key} {art.Name.ToLowerInvariant()}",
+                    Icons.Sun, () => { companion.Character = key; companion.Enabled = true; }, ThemesGroup));
+            }
         }
         return list;
     }

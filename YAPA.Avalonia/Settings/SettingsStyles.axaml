@@ -460,4 +460,23 @@
         <Setter Property="Padding" Value="8,3" />
         <Setter Property="MinWidth" Value="26" />
     </Style>
+
+    <!-- A companion to choose: the character itself in a frame; the chosen one is ringed. -->
+    <Style Selector="Button.character-tile">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="Margin" Value="0,0,10,8" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.character-tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#0AFFFFFF" />
+    </Style>
+    <Style Selector="Button.character-tile Border.frame">
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="BorderBrush" Value="#14FFFFFF" />
+    </Style>
+    <Style Selector="Button.character-tile.on Border.frame">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
 </Styles>

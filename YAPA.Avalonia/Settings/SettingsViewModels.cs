@@ -124,6 +124,14 @@ public sealed partial class ThemeTile(YAPA.Avalonia.Themes.TimerTheme theme) : O
 /// <summary>The gallery's themes for one layout ("Rings"), under a heading.</summary>
 public sealed record ThemeSection(string Title, IReadOnlyList<ThemeTile> Tiles);
 
+/// <summary>A companion character to choose, drawn waiting.</summary>
+public sealed record CompanionChoice(string Key, string Name, bool IsSelected)
+{
+    /// <summary>Waiting on an afternoon, a few notebooks done, its growth well along: how it looks most of the time.</summary>
+    public YAPA.Shared.Companion.CompanionInputs Sample { get; } =
+        new(YAPA.Shared.Contracts.PomodoroPhase.NotStarted, false, false, 0, 2, 220, false, new DateTime(2026, 1, 1, 14, 0, 0), false);
+}
+
 /// <summary>A palette to put on the theme: its surface, with the accent and the text as two dots.</summary>
 public sealed partial class PaletteChip(string key, string name, IBrush surface, IBrush accent, IBrush text) : ObservableObject
 {
@@ -277,6 +285,17 @@ public sealed class AppearancePageViewModel : SettingsPageViewModel
 
     public string CompanionTitle => _companion?.Settings.Name ?? "";
 
+    public string CompanionCharacter => _companion?.Settings.Character ?? YAPA.Avalonia.Companion.Art.CompanionArts.DefaultKey;
+
+    public string CompanionDescription => YAPA.Avalonia.Companion.Art.CompanionArts.Find(CompanionCharacter).Description;
+
+    public IReadOnlyList<CompanionChoice> CompanionCharacters => YAPA.Avalonia.Companion.Art.CompanionArts.All
+        .Select(a => new CompanionChoice(a.Key, a.Name, a.Key == CompanionCharacter)).ToList();
+
+    public CommunityToolkit.Mvvm.Input.IRelayCommand<string> ChooseCharacterCommand =>
+        _chooseCharacter ??= new CommunityToolkit.Mvvm.Input.RelayCommand<string>(key => { if (_companion != null && key != null) _companion.Settings.Character = key; });
+    private CommunityToolkit.Mvvm.Input.IRelayCommand<string>? _chooseCharacter;
+
     public global::Avalonia.Layout.HorizontalAlignment CompanionAlignment =>
         CompanionSide == YAPA.Avalonia.Companion.CompanionSide.Right ? global::Avalonia.Layout.HorizontalAlignment.Right : global::Avalonia.Layout.HorizontalAlignment.Left;
 
@@ -288,7 +307,7 @@ public sealed class AppearancePageViewModel : SettingsPageViewModel
     /// <summary>Dimmed while it's switched off, so the preview says so.</summary>
     public double CompanionPreviewOpacity => CompanionEnabled ? 1 : 0.35;
 
-    public string CompanionGrowth => _companion?.GrowthSummary ?? "";
+    public string CompanionGrowth => _companion?.GrowthSummary(YAPA.Avalonia.Companion.Art.CompanionArts.Find(CompanionCharacter)) ?? "";
 
     private void OnCompanionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
@@ -299,6 +318,13 @@ public sealed class AppearancePageViewModel : SettingsPageViewModel
         OnPropertyChanged(nameof(CompanionScaleOrigin));
         OnPropertyChanged(nameof(CompanionPreviewOpacity));
         OnPropertyChanged(nameof(CompanionTitle));
+        if (e.PropertyName == nameof(YAPA.Avalonia.Companion.CompanionSettings.Character))
+        {
+            OnPropertyChanged(nameof(CompanionCharacter));
+            OnPropertyChanged(nameof(CompanionDescription));
+            OnPropertyChanged(nameof(CompanionCharacters));
+            OnPropertyChanged(nameof(CompanionGrowth));
+        }
         if (e.PropertyName == nameof(YAPA.Avalonia.Companion.CompanionSettings.Name) && _companion != null
             && !string.Equals(_companionName.Trim(), _companion.Settings.Name, StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(_companionName))
         {

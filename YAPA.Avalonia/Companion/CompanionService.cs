@@ -30,19 +30,13 @@ public sealed class CompanionService
 
     public int Stage => CompanionGrowth.Stage(LifetimeHours);
 
-    /// <summary>"a bud · 223 h of focus · in flower at 400 h", for settings and the assistant.</summary>
-    public string GrowthSummary
+    /// <summary>"Its plant is a bud: 223 h of focus. More at 400 h.", for Settings, in the words of <paramref name="art"/>.</summary>
+    public string GrowthSummary(Art.CompanionArt art)
     {
-        get
-        {
-            var hours = LifetimeHours;
-            var next = CompanionGrowth.NextAt(hours);
-            var name = CompanionGrowth.Names[CompanionGrowth.Stage(hours)];
-            var focus = $"{hours:0} h of focus";
-            return next is { } at
-                ? $"Its sprout is {name}: {focus}. It grows again at {at:0} h."
-                : $"Its sprout is {name}: {focus}.";
-        }
+        var hours = LifetimeHours;
+        var focus = $"{hours:0} h of focus";
+        if (art.Growth(CompanionGrowth.Stage(hours)) is not { } look) return focus + ".";
+        return CompanionGrowth.NextAt(hours) is { } at ? $"{look}: {focus}. More at {at:0} h." : $"{look}: {focus}.";
     }
 
     public event Action? Changed;

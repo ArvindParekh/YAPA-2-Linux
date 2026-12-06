@@ -57,6 +57,9 @@ public partial class MainWindow : TimerWindowBase
         ProgressLine.IsVisible = Appearance.ShowProgress;
         Pal.Still = Appearance.DisableFlashingAnimation;
         Pal.Accent = TextBrush;
+        Pal.Ink = TextBrush;
+        // Classic has no card; with its backdrop on, the backdrop is the card.
+        Pal.Lid = Appearance.Backdrop ? Appearance.BackdropColor : null;
 
         TimeLabel.Effect = Appearance.ShadowOpacity > 0
             ? new DropShadowEffect
@@ -78,6 +81,7 @@ public partial class MainWindow : TimerWindowBase
     {
         Pal.IsVisible = _companion.Enabled;
         Pal.Side = _companion.Side;
+        Pal.Character = _companion.Character;
         var right = _companion.Side == CompanionSide.Right;
         var inset = CompanionFromEdge - (right ? CompanionView.DesignWidth - Pal.CharacterX : Pal.CharacterX);
         Pal.HorizontalAlignment = right ? global::Avalonia.Layout.HorizontalAlignment.Right : global::Avalonia.Layout.HorizontalAlignment.Left;

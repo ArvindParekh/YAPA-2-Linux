@@ -72,13 +72,18 @@ public partial class ThemedTimerWindow : TimerWindowBase
         var sameLayout = _view != null && theme.Layout == Wearing.Layout;
         Wearing = theme;
         Host.Resources = ThemeResources.Build(theme, palette);
-        // The z's over a sleeping companion take the face's quiet text colour.
+        // The companion takes the face's colours: Line draws in its text colour, Eyes are lidded in its card's,
+        // the z's over a sleeper are its quiet text.
         Pal.Accent = Host.Resources.TryGetValue("TText2", out var accent) ? accent as IBrush : null;
+        Pal.Ink = Host.Resources.TryGetValue("TText1", out var ink) ? ink as IBrush : null;
+        _bare = palette.Bare;
         if (_face == null)
         {
             _face = TimerFace.Live(theme, palette, ViewModel, _engine);
             _face.MinimizeCommand = new RelayCommand(MinimizeOrHide);
             _face.MenuCommand = new RelayCommand<Control?>(OpenMenu);
+            // Signal's surface changes with the state: the lids follow it.
+            _face.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(TimerFace.Surface)) MatchLid(); };
         }
         else
         {
@@ -99,9 +104,20 @@ public partial class ThemedTimerWindow : TimerWindowBase
             Host.Content = _view;
         }
         ApplyFaceSettings();
+        MatchLid();
         Fit();
         PostInputRegion();
     }
+
+    private bool _bare;
+
+    /// <summary>The colour along the top of the face, where Eyes sit; none on a bare palette (nothing to sit in).</summary>
+    private void MatchLid() => Pal.Lid = _bare || _face == null ? null : _face.Surface switch
+    {
+        ISolidColorBrush solid => solid.Color,
+        IGradientBrush { GradientStops.Count: > 0 } gradient => gradient.GradientStops[0].Color,
+        _ => null,
+    };
 
     private void OpenMenu(Control? anchor)
     {
@@ -175,6 +191,7 @@ public partial class ThemedTimerWindow : TimerWindowBase
     {
         Pal.IsVisible = _companion.Enabled;
         Pal.Side = _companion.Side;
+        Pal.Character = _companion.Character;
         var right = _companion.Side == CompanionSide.Right;
         var inset = ShadowRoom + SeatFromEdge(faceWidth) - (right ? CompanionView.DesignWidth - Pal.CharacterX : Pal.CharacterX);
         Pal.HorizontalAlignment = right ? global::Avalonia.Layout.HorizontalAlignment.Right : global::Avalonia.Layout.HorizontalAlignment.Left;

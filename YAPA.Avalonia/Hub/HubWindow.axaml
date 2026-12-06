@@ -260,6 +260,7 @@
                                     <Border Height="44" CornerRadius="14,14,0,0" VerticalAlignment="Bottom" Margin="0,0,0,-14"
                                             Background="#F0141418" BorderBrush="#1FFFFFFF" BorderThickness="1" />
                                     <pal:CompanionView Timer="{Binding CompanionTimer}" Side="{Binding CompanionSide}" Accent="#CCFFFFFF"
+                                                       Character="{Binding CompanionCharacter}" Ink="#EDEDEF" Lid="#141418"
                                                        RenderTransformOrigin="{Binding CompanionScaleOrigin}"
                                                        HorizontalAlignment="{Binding CompanionAlignment}"
                                                        VerticalAlignment="Bottom" Margin="10,0,10,14">
@@ -272,14 +273,42 @@
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="18,0,18,0" Spacing="4">
                                     <TextBlock Text="{Binding CompanionTitle}" FontSize="18" FontWeight="SemiBold" Foreground="#F2FFFFFF" />
                                     <TextBlock Text="{Binding CompanionGrowth}" FontSize="12.5" Foreground="#C8FFFFFF" TextWrapping="Wrap" />
-                                    <TextBlock Text="It writes each pomodoro in its notebook, has tea on breaks, and stacks the day's notebooks beside it."
-                                               FontSize="12" Foreground="#99FFFFFF" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding CompanionDescription}" FontSize="12" Foreground="#99FFFFFF" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Grid>
                         </Border>
                         <c:SettingRow Title="Show the companion" Description="It sits on top of the timer, in every theme">
                             <ToggleSwitch IsChecked="{Binding CompanionEnabled}" />
                         </c:SettingRow>
+                        <!-- Who it is: each tile is the character itself, waiting. -->
+                        <StackPanel IsVisible="{Binding CompanionEnabled}" Margin="16,12,16,14" Spacing="10">
+                            <TextBlock Text="Character" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource Ink}" />
+                            <ItemsControl ItemsSource="{Binding CompanionCharacters}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="s:CompanionChoice">
+                                        <Button Classes="character-tile" Classes.on="{Binding IsSelected}"
+                                                Command="{Binding $parent[ItemsControl].((s:AppearancePageViewModel)DataContext).ChooseCharacterCommand}"
+                                                CommandParameter="{Binding Key}" AutomationProperties.Name="{Binding Name}">
+                                            <StackPanel Spacing="6">
+                                                <Border Classes="frame" Width="112" Height="70" CornerRadius="9" ClipToBounds="True" Background="{StaticResource Wallpaper}">
+                                                    <Viewbox Stretch="Uniform">
+                                                        <Panel Width="150" Height="94">
+                                                            <Border Margin="0,76,0,-20" CornerRadius="10" Background="#FF151518" />
+                                                            <pal:CompanionView Sample="{Binding Sample}" Character="{Binding Key}" Ink="#EDEDEF" Lid="#151518"
+                                                                               Accent="#CCFFFFFF" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="22,12,0,0" />
+                                                        </Panel>
+                                                    </Viewbox>
+                                                </Border>
+                                                <TextBlock Text="{Binding Name}" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource Ink}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
                         <c:SettingRow Title="Name" IsVisible="{Binding CompanionEnabled}">
                             <TextBox Text="{Binding CompanionName}" Width="210" MaxLength="24" PlaceholderText="Pip" />
                         </c:SettingRow>

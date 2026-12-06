@@ -51,6 +51,9 @@ public partial class MotivationalWindow : TimerWindowBase
     {
         Pal.IsVisible = _companion.Enabled;
         Pal.Side = _companion.Side;
+        Pal.Character = _companion.Character;
+        Pal.Ink = TextBrush;
+        Pal.Lid = (Card.Background as ISolidColorBrush)?.Color;
         Pal.Still = Appearance.DisableFlashingAnimation;
         Pal.Accent = TextBrush;
         var right = _companion.Side == CompanionSide.Right;
@@ -96,6 +99,7 @@ public partial class MotivationalWindow : TimerWindowBase
         Card.Background = Appearance.Backdrop
             ? new SolidColorBrush(Appearance.BackdropColor, System.Math.Clamp(Appearance.BackdropOpacity, 0, 1))
             : new SolidColorBrush(Color.Parse("#E61A1A2E"));
+        if (_companion != null) Pal.Lid = (Card.Background as ISolidColorBrush)?.Color;
         TimeLabel.Effect = Appearance.ShadowOpacity > 0
             ? new DropShadowEffect { Color = Appearance.ShadowColor, Opacity = Appearance.ShadowOpacity, BlurRadius = 6, OffsetX = 1, OffsetY = 1 }
             : null;
