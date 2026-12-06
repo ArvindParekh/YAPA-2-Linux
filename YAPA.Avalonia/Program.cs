@@ -56,6 +56,7 @@ internal static class Program
         // Only the primary instance logs: CLI clients like `--status` are short-lived
         // and would otherwise interleave writes into the same file.
         Diagnostics.Logging.Initialize();
+        Platform.Linux.InputMethodSetup.PreferXim();
         Channel = channel;
         StartupCommandLine = parsed;
         try
@@ -80,7 +81,11 @@ internal static class Program
             {
                 // The app name GNOME shows for the tray icon and notifications.
                 WmClass = "yapa2",
+                // No window here has a menu bar to export, and on GNOME nothing collects one: each window's
+                // registration with com.canonical.AppMenu.Registrar only failed into the log.
+                UseDBusMenu = false,
             })
+            .AfterPlatformServicesSetup(_ => Platform.Linux.InputMethodSetup.Restore())
 #if DEBUG
             .WithDeveloperTools()
 #endif

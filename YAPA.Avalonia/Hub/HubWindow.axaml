@@ -924,13 +924,16 @@
 
                 <!-- A settings page: its title, and the page. -->
                 <Grid Grid.Row="1" RowDefinitions="Auto,*" IsVisible="{Binding ShowsSettings}">
-                    <Grid ColumnDefinitions="*,Auto" Margin="44,10,36,20" MaxWidth="800">
+                    <!-- The page is the header's context: it's null while Your day or Insights shows, and a null
+                         context is quiet where a null step in a binding path logs an error. -->
+                    <Grid ColumnDefinitions="*,Auto" Margin="44,10,36,20" MaxWidth="800"
+                          DataContext="{Binding SelectedPage}" x:DataType="s:SettingsPageViewModel">
                         <StackPanel Spacing="5">
-                            <TextBlock Classes="display" Text="{Binding SelectedPage.Title}" />
-                            <TextBlock Classes="body" Text="{Binding SelectedPage.Subtitle}" />
+                            <TextBlock Classes="display" Text="{Binding Title}" />
+                            <TextBlock Classes="body" Text="{Binding Subtitle}" />
                         </StackPanel>
                         <Button Grid.Column="1" Classes="secondary" Click="OnResetClick" VerticalAlignment="Top" Margin="0,4,0,0"
-                                IsVisible="{Binding SelectedPage.CanReset}" AutomationProperties.Name="Reset this page to defaults">
+                                IsVisible="{Binding CanReset}" AutomationProperties.Name="Reset this page to defaults">
                             <StackPanel Orientation="Horizontal" Spacing="7">
                                 <Path Classes="navGlyph" Data="{StaticResource IconReset}" Width="12" Height="12" />
                                 <TextBlock Text="Reset page" />
