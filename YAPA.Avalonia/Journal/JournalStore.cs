@@ -244,6 +244,23 @@ public sealed class JournalStore : IDisposable
         return result;
     }
 
+    /// <summary>Every day that has been written up, oldest first (the work graph is drawn from them).</summary>
+    public IReadOnlyList<(DateOnly Day, DaySummary Summary)> Days()
+    {
+        var days = new List<(DateOnly, DaySummary)>();
+        Query("""SELECT "Day", "Summary" FROM "JournalDays" ORDER BY "Day";""", r =>
+        {
+            try
+            {
+                if (DateOnly.TryParseExact(r.GetString(0), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+                    && ReadSummary(JsonNode.Parse(r.GetString(1))) is { } summary)
+                    days.Add((day, summary));
+            }
+            catch (JsonException) { }
+        });
+        return days;
+    }
+
     public void SaveDay(DateOnly day, DaySummary summary, IReadOnlyDictionary<int, string> fingerprints)
     {
         Execute("""

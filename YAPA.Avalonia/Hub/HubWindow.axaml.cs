@@ -34,7 +34,7 @@ public sealed record HubLink(string Key, string Title, Geometry Icon, string Key
 /// </summary>
 public partial class HubWindow : Window, INotifyPropertyChanged, IFilePicker
 {
-    public const string TodayKey = "today", WeekKey = "week", InsightsKey = "insights";
+    public const string TodayKey = "today", WeekKey = "week", InsightsKey = "insights", GraphKey = "graph";
 
     private SettingsPageViewModel? _selectedPage;
     private HubLink? _selectedLink;
@@ -47,6 +47,8 @@ public partial class HubWindow : Window, INotifyPropertyChanged, IFilePicker
         var bs = App.Bootstrapper!;
         Timer = bs.Resolve<TimerViewModel>();
         Day = new DayViewModel(bs.Resolve<JournalService>(), bs.Resolve<JournalSettings>());
+        Graph = new YAPA.Avalonia.Graph.GraphViewModel(bs.Resolve<JournalService>());
+        Graph.OpenDay += day => ShowDay(day);
         Insights = new StatisticsViewModel(bs.Resolve<IPomodoroRepository>(), bs.Resolve<IPomodoroEngine>(), bs.Resolve<GeneralSettings>(),
             bs.Resolve<PomodoroEngineSettings>());
         Links =
@@ -54,6 +56,7 @@ public partial class HubWindow : Window, INotifyPropertyChanged, IFilePicker
             new(TodayKey, "Today", Geometry.Parse("M 12 3.5 V 5.5 M 12 18.5 V 20.5 M 3.5 12 H 5.5 M 18.5 12 H 20.5 M 6 6 L 7.4 7.4 M 16.6 16.6 L 18 18 M 6 18 L 7.4 16.6 M 16.6 7.4 L 18 6 M 16 12 A 4 4 0 1 1 8 12 A 4 4 0 1 1 16 12 Z"), "G T"),
             new(WeekKey, "Week", Geometry.Parse("M 5 6 H 19 A 1.5 1.5 0 0 1 20.5 7.5 V 19 A 1.5 1.5 0 0 1 19 20.5 H 5 A 1.5 1.5 0 0 1 3.5 19 V 7.5 A 1.5 1.5 0 0 1 5 6 Z M 3.5 10.5 H 20.5 M 8 3.5 V 7.5 M 16 3.5 V 7.5"), "G W"),
             new(InsightsKey, "Insights", Geometry.Parse("M 4 20 H 20 M 7 16 V 11 M 12 16 V 6 M 17 16 V 9"), "G I"),
+            new(GraphKey, "Graph", Geometry.Parse("M 3.5 8 A 2.5 2.5 0 1 0 8.5 8 A 2.5 2.5 0 1 0 3.5 8 Z M 14.5 6 A 2.5 2.5 0 1 0 19.5 6 A 2.5 2.5 0 1 0 14.5 6 Z M 8.5 18 A 2.5 2.5 0 1 0 13.5 18 A 2.5 2.5 0 1 0 8.5 18 Z M 8.5 7.6 L 14.5 6.4 M 7.1 10.3 L 10 15.8 M 15.9 8.3 L 12.1 15.8"), "G G"),
         ];
         Pages =
         [
@@ -133,6 +136,10 @@ public partial class HubWindow : Window, INotifyPropertyChanged, IFilePicker
 
     public bool ShowsJournal => _selectedLink?.Key is TodayKey or WeekKey;
     public bool ShowsInsights => _selectedLink?.Key == InsightsKey;
+    public bool ShowsGraph => _selectedLink?.Key == GraphKey;
+
+    /// <summary>The graph of what you've worked on.</summary>
+    public YAPA.Avalonia.Graph.GraphViewModel Graph { get; }
     public bool ShowsSettings => _selectedPage != null;
 
     /// <summary>The title bar's "where you are": the group…</summary>
@@ -178,8 +185,10 @@ public partial class HubWindow : Window, INotifyPropertyChanged, IFilePicker
                 case TodayKey: Day.ShowToday(); break;
                 case WeekKey: Day.ShowThisWeek(); break;
                 case InsightsKey: _ = Insights.LoadAsync(); break;
+                case GraphKey: _ = Graph.LoadAsync(); break;
             }
         }
+        Graph.Showing = link.Key == GraphKey;
         if (link.Key is TodayKey or WeekKey) FocusJournal();
     }
 
@@ -195,6 +204,7 @@ public partial class HubWindow : Window, INotifyPropertyChanged, IFilePicker
     {
         Changed(nameof(ShowsJournal));
         Changed(nameof(ShowsInsights));
+        Changed(nameof(ShowsGraph));
         Changed(nameof(ShowsSettings));
         Changed(nameof(Section));
         Changed(nameof(PageTitle));
@@ -213,6 +223,8 @@ public partial class HubWindow : Window, INotifyPropertyChanged, IFilePicker
 
     public void ShowInsights() => SetLink(Links[2]);
 
+    public void ShowGraph() => SetLink(Links[3]);
+
     public void ShowWeek() => SetLink(Links[1]);
 
     public void ShowSettings(SettingsPage page) => SelectedPage = Pages.FirstOrDefault(p => p.Page == page) ?? Pages[0];
@@ -223,7 +235,7 @@ public partial class HubWindow : Window, INotifyPropertyChanged, IFilePicker
     }
 
     /// <summary>
-    /// Ctrl K, and G then a letter as in Linear: G T today, G W the week, G I insights, G S settings.
+    /// Ctrl K, and G then a letter as in Linear: G T today, G W the week, G I insights, G G the graph, G S settings.
     /// Handled on the way down, before the page sees the keys: Your day has single-letter keys of its
     /// own (W toggles day and week), and G W from the week must stay on the week.
     /// </summary>
@@ -245,6 +257,7 @@ public partial class HubWindow : Window, INotifyPropertyChanged, IFilePicker
                 case Key.T: ShowDay(null); e.Handled = true; return;
                 case Key.W: ShowWeek(); e.Handled = true; return;
                 case Key.I: ShowInsights(); e.Handled = true; return;
+                case Key.G: ShowGraph(); e.Handled = true; return;
                 case Key.S: SelectedPage = Pages[0]; e.Handled = true; return;
             }
         }

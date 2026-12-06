@@ -131,6 +131,29 @@ public sealed class JournalService : IDisposable
     private readonly SemaphoreSlim _writing = new(1, 1);
     private CancellationTokenSource? _pendingWrite;
 
+    /// <summary>
+    /// Every written-up pomodoro, for the work graph: its title (or the name the user gave it), detail and
+    /// projects from the day's write-up, its time and length from the history. Off the record, forgotten
+    /// and untitled pomodoros have no title here and so stay out of the graph.
+    /// </summary>
+    public IReadOnlyList<YAPA.Shared.Graph.GraphPomodoro> GraphMaterial()
+    {
+        var history = _history.All().GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.First());
+        var summaries = _store.Days().SelectMany(d => d.Summary.Pomodoros).Where(p => p.PomodoroId > 0).ToList();
+        var titles = _store.Titles(summaries.Select(p => p.PomodoroId));
+        var result = new List<YAPA.Shared.Graph.GraphPomodoro>();
+        foreach (var p in summaries)
+        {
+            if (!history.TryGetValue(p.PomodoroId, out var record)) continue; // since deleted
+            var minutes = Math.Max(0, record.DurationMin) * Math.Max(1, record.Count);
+            var title = titles.TryGetValue(p.PomodoroId, out var own) ? own : p.Title;
+            // A record is written when the pomodoro completes: it started its length before that.
+            var end = DateTime.SpecifyKind(record.DateTime, DateTimeKind.Utc);
+            result.Add(new(p.PomodoroId, end.AddMinutes(-minutes), minutes, title, p.Detail, p.Projects));
+        }
+        return result;
+    }
+
     public JournalService(IPomodoroRepository history, TimerEventLog events, IPomodoroEngine? engine, JournalStore store, JournalSettings settings,
         ClaudeAccount account, ClaudeCodeHistory? claude = null, GitHistory? git = null, BrowserHistory? browsers = null, TimeZoneInfo? zone = null,
         Func<DateTime>? utcNow = null, OffTheRecord? offRecord = null, AssistantMemory? memory = null)

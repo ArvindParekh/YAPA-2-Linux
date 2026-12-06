@@ -106,6 +106,14 @@ public sealed class AppNavigator : IAppNavigator
         Present(hub);
     }
 
+    /// <summary>The graph of what you've worked on.</summary>
+    public void ShowGraph()
+    {
+        var hub = Hub();
+        hub.ShowGraph();
+        Present(hub);
+    }
+
     /// <summary>Your day, on <paramref name="date"/> (today by default).</summary>
     public void ShowDay(DateOnly? date = null)
     {

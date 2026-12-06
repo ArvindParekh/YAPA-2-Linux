@@ -234,6 +234,11 @@ public class UiSmokeTests
         Thread.Sleep(300); // statistics load off the UI thread
         Dispatcher.UIThread.RunJobs();
         Render(window, "hub-insights");
+        window.ShowGraph();
+        Assert.IsTrue(window.ShowsGraph);
+        Thread.Sleep(300); // the graph loads off the UI thread
+        Dispatcher.UIThread.RunJobs();
+        Render(window, "hub-graph");
         foreach (var page in window.Pages)
         {
             window.SelectedPage = page;

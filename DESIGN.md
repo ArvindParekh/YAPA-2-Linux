@@ -99,6 +99,19 @@ then a pause) rather than continuously. Breathing is only at rest. On software r
 1.5 redraws a second while writing; the window grows upward for it (`Perch`) and the X11 input region
 lets clicks through the room around it.
 
+**The graph** (`Graph/`, model and layout in `YAPA.Shared/Graph`). Your time → Graph (`G G`): everything
+you've worked on as an Obsidian-style graph. Every written-up pomodoro is a node linked to its projects
+(projects are hubs sized by their hours; names match regardless of case, spaces and punctuation), and to
+the two pomodoros whose titles are most like its own, so threads hold together and project-less pomodoros
+still find their kind. Zoomed out it's projects and hours; zoomed in, every title. Hover lights a node's
+neighbours; a click opens a panel (a project's last twelve weeks, the projects it shares pomodoros with,
+its latest pomodoros; a pomodoro's detail and "Open in Your day"); a double-click zooms to a project.
+Search lights what matches (Enter goes there); Week / Month / All; "Watch it grow" replays the graph in
+the order things happened, the totals counting up. Colours are per project, assigned in order of first
+appearance over the whole history, so they hold in any range. The layout is d3-force's model (links,
+Barnes–Hut repulsion, a weak pull to the middle, cooling) and stops when settled, so a still graph costs
+nothing. It reads the journal's stored write-ups and the history: nothing is sent anywhere.
+
 **Hub** (`Hub/HubWindow`). It is the old Settings window, grown: a 248 px sidebar and a
 content area with its own title bar (no system decorations; drag and double-click on the
 bar, resize grips at the edges). Your day and Insights are now `UserControl`s

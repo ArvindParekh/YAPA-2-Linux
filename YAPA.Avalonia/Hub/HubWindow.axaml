@@ -8,6 +8,7 @@
         xmlns:h="using:YAPA.Avalonia.Hub"
         xmlns:t="using:YAPA.Avalonia.Themes"
         xmlns:pal="using:YAPA.Avalonia.Companion"
+        xmlns:gr="using:YAPA.Avalonia.Graph"
         x:Class="YAPA.Avalonia.Hub.HubWindow"
         x:DataType="h:HubWindow"
         Title="YAPA"
@@ -35,6 +36,9 @@
         </DataTemplate>
         <DataTemplate DataType="st:StatisticsViewModel">
             <st:InsightsView />
+        </DataTemplate>
+        <DataTemplate DataType="gr:GraphViewModel">
+            <gr:GraphView />
         </DataTemplate>
 
         <!-- ── Timer ─────────────────────────────────────────────────────── -->
@@ -962,6 +966,7 @@
                 <!-- Your day and week, and Insights, bring their own headers. -->
                 <ContentControl Grid.Row="1" x:Name="DayHost" Content="{Binding Day}" IsVisible="{Binding ShowsJournal}" />
                 <ContentControl Grid.Row="1" Content="{Binding Insights}" IsVisible="{Binding ShowsInsights}" />
+                <ContentControl Grid.Row="1" Content="{Binding Graph}" IsVisible="{Binding ShowsGraph}" />
 
                 <!-- A settings page: its title, and the page. -->
                 <Grid Grid.Row="1" RowDefinitions="Auto,*" IsVisible="{Binding ShowsSettings}">
