@@ -30,5 +30,8 @@ public interface IAppNavigator
     /// <summary>Opens the assistant beside the timer.</summary>
     void ShowAssistant();
 
+    /// <summary>Shows settings changed from outside the settings window (the CLI, Ask YAPA) in it.</summary>
+    void RefreshSettings();
+
     void Quit();
 }

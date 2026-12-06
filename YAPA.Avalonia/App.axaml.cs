@@ -71,7 +71,7 @@ public partial class App : Application
         bs.Resolve<NewDayPrompt>().AskIfWaiting();
         // Start after a resumed snapshot is a harmless no-op, so the list can run as is.
         var startupCommands = startup.Commands.Where(c => c is not AppCommand.Hide).ToList();
-        if (startupCommands.Count > 0) commands.Execute(startupCommands);
+        if (startupCommands.Count > 0) commands.Execute(startup with { Commands = startupCommands });
 
         if (Program.Channel is { } channel)
         {
@@ -80,12 +80,13 @@ public partial class App : Application
                 var parsed = CommandLine.Parse(args);
                 try
                 {
-                    return Dispatcher.UIThread.InvokeAsync(() => commands.Execute(parsed.Commands))
-                        .GetTask().WaitAsync(RemoteCommandTimeout).GetAwaiter().GetResult();
+                    if (parsed.Errors.Count > 0) return new CommandReply("yapa2: " + string.Join("\nyapa2: ", parsed.Errors), CommandReply.Refused).ToWire();
+                    return Dispatcher.UIThread.InvokeAsync(() => commands.Execute(parsed))
+                        .GetTask().WaitAsync(RemoteCommandTimeout).GetAwaiter().GetResult().ToWire();
                 }
                 catch (TimeoutException)
                 {
-                    return "yapa2: the running instance is busy";
+                    return new CommandReply("yapa2: the running instance is busy", 1).ToWire();
                 }
             };
         }

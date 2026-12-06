@@ -67,6 +67,7 @@ public sealed class AppBootstrapper : IDisposable
         services.AddSingleton(sp => ActivatorUtilities.CreateInstance<TimerViewModel>(sp,
             (ITimer)new AvaloniaTimer(longest: TimeSpan.FromSeconds(15))));
         services.AddSingleton<AppCommandHandler>();
+        services.AddSingleton<YAPA.Avalonia.Journal.PomodoroNamer>();
         services.AddSingleton<SystemTrayService>();
         services.AddSingleton(_ => YAPA.Avalonia.Platform.Linux.X11.X11PlacementGuard.Create());
         // Every notice goes through the router: a bubble on the timer, or the desktop's own.

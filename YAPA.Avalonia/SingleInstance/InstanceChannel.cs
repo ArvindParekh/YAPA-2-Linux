@@ -97,7 +97,7 @@ public sealed class InstanceChannel : IDisposable
             };
             socket.Connect(new UnixDomainSocketEndPoint(path));
             using var stream = new NetworkStream(socket, ownsSocket: false);
-            stream.Write(Encoding.UTF8.GetBytes(string.Join('\n', args)));
+            stream.Write(Encoding.UTF8.GetBytes(Frame(args)));
             socket.Shutdown(SocketShutdown.Send);
 
             using var reader = new StreamReader(stream, Encoding.UTF8);
@@ -108,6 +108,16 @@ public sealed class InstanceChannel : IDisposable
             return null;
         }
     }
+
+    /// <summary>
+    /// Arguments joined by NUL, the one character no argument can contain, so an empty one
+    /// (<c>--title ""</c>) or one with a newline in it arrives as it was typed.
+    /// </summary>
+    internal static string Frame(string[] args) => string.Join('\0', args);
+
+    /// <summary>Older clients joined arguments by newline; a request without NUL is read that way.</summary>
+    internal static string[] Unframe(string request)
+        => request.Contains('\0') ? request.Split('\0') : request.Split('\n', StringSplitOptions.RemoveEmptyEntries);
 
     private static bool IsListening(string path)
     {
@@ -147,9 +157,10 @@ public sealed class InstanceChannel : IDisposable
                 client.SendTimeout = (int)IoTimeout.TotalMilliseconds;
                 using var stream = new NetworkStream(client, ownsSocket: true);
                 using var reader = new StreamReader(stream, Encoding.UTF8, leaveOpen: true);
-                var args = reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                var request = reader.ReadToEnd();
                 // Liveness probes from TryBecomePrimary connect and hang up without a request.
-                if (args.Length == 0) continue;
+                if (request.Length == 0) continue;
+                var args = Unframe(request);
 
                 var reply = RequestHandler?.Invoke(args) ?? string.Empty;
                 stream.Write(Encoding.UTF8.GetBytes(reply));

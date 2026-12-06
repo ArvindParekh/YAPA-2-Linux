@@ -30,6 +30,11 @@ internal static class Program
         }
         foreach (var unknown in parsed.Unknown)
             Console.Error.WriteLine($"yapa2: ignoring unknown argument '{unknown}' (see --help)");
+        if (parsed.Errors.Count > 0)
+        {
+            foreach (var error in parsed.Errors) Console.Error.WriteLine($"yapa2: {error}");
+            return CommandReply.Refused;
+        }
 
         var channel = InstanceChannel.TryBecomePrimary();
         if (channel == null)
@@ -42,14 +47,16 @@ internal static class Program
                 Console.Error.WriteLine("yapa2: an instance is running but did not respond.");
                 return 1;
             }
-            if (reply.Length > 0) Console.WriteLine(reply);
-            return 0;
+            var answer = CommandReply.FromWire(reply);
+            if (answer.Text.Length > 0) (answer.ExitCode == 0 ? Console.Out : Console.Error).WriteLine(answer.Text);
+            return answer.ExitCode;
         }
 
         if (parsed.IsQueryOnly)
         {
             channel.Dispose();
-            Console.WriteLine(parsed.Commands.Contains(AppCommand.StatusJson) ? "{\"running\":false}" : "YAPA 2 is not running");
+            var asJson = parsed.Commands.Any(c => c is AppCommand.StatusJson or AppCommand.SettingsJson);
+            Console.WriteLine(asJson ? "{\"running\":false}" : "YAPA 2 is not running");
             return parsed.Commands.Contains(AppCommand.Quit) ? 0 : 3;
         }
 

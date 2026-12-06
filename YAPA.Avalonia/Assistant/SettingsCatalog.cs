@@ -241,6 +241,43 @@ public sealed class SettingsCatalog
             return (JsonNode)o;
         }).ToArray());
 
+    /// <summary>
+    /// Every setting for a program (<c>yapa2 --settings --json</c>): as <see cref="Describe(string?)"/>, plus what
+    /// it accepts as data (min and max, the choices, a length) where the type has them. They come from the same
+    /// constraint text the parsers check against, so the two can't disagree.
+    /// </summary>
+    public JsonArray DescribeForScripts() => new(_entries.Values
+        .OrderBy(e => e.Key, StringComparer.Ordinal)
+        .Select(e =>
+        {
+            var o = new JsonObject { ["key"] = e.Key, ["type"] = e.Type, ["value"] = e.Get(), ["description"] = e.Description };
+            switch (e.Type)
+            {
+                case "integer" or "percent" when e.Constraint?.Split(" to ") is [var lo, var hi]
+                                                 && int.TryParse(lo, out var min) && int.TryParse(hi, out var max):
+                    o["min"] = min;
+                    o["max"] = max;
+                    break;
+                case "choice":
+                    o["choices"] = new JsonArray(Choices(e).Select(c => (JsonNode)new JsonObject { ["value"] = c.Value, ["meaning"] = c.Meaning }).ToArray());
+                    break;
+                case "text":
+                    o["maxLength"] = int.Parse(e.Constraint!.Split(' ')[2], CultureInfo.InvariantCulture);
+                    break;
+            }
+            if (e.Constraint != null) o["allowed"] = e.Constraint;
+            return (JsonNode)o;
+        }).ToArray());
+
+    /// <summary>A choice setting's values and what each means, read as ParseChoice reads them.</summary>
+    public static IReadOnlyList<(string Value, string? Meaning)> Choices(SettingEntry entry)
+        => entry.Type != "choice" || entry.Constraint == null ? [] : entry.Constraint.Split("; ").Select(c =>
+        {
+            // The value is the first word, the meaning what's in the brackets after it.
+            var open = c.IndexOf(" (", StringComparison.Ordinal);
+            return (c.Split(' ')[0].TrimEnd('.'), open < 0 ? null : c.EndsWith(')') ? c[(open + 2)..^1] : c[(open + 2)..]);
+        }).ToList();
+
     public JsonNode? Get(string key) => Find(key).Get();
 
     // How a change reads in the panel ("Set rain volume to 50%"): plain words, not keys.
@@ -455,7 +492,9 @@ public sealed class SettingsCatalog
     private static SettingEntry Choice(string key, string description, (string Value, string Meaning)[] choices, Func<string> get, Action<string> set)
     {
         SettingEntry? self = null;
-        var constraint = string.Join("; ", choices.Select(c => $"{c.Value} ({c.Meaning})"));
+        // "; " separates the choices, and ParseChoice and scripts split on it: a meaning can't contain one
+        // (a companion's description did, which made "its" a choice).
+        var constraint = string.Join("; ", choices.Select(c => $"{c.Value} ({c.Meaning.Replace("; ", ", ")})"));
         self = new SettingEntry(key, description, "choice", constraint, () => get(), v => set(ParseChoice(self!, v)));
         return self;
     }

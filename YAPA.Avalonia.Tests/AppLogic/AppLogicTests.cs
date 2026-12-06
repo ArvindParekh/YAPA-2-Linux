@@ -120,6 +120,64 @@ public class CommandLineTests
         CollectionAssert.AreEqual(new[] { "--bogus" }, parsed.Unknown.ToArray());
         CollectionAssert.AreEqual(new[] { AppCommand.Skip }, parsed.Commands.ToArray());
     }
+
+    [TestMethod]
+    public void Title_takes_its_value_as_given()
+    {
+        var parsed = CommandLine.Parse(["--title", "--fix the /start parser"]);
+        CollectionAssert.AreEqual(new[] { AppCommand.Title }, parsed.Commands.ToArray());
+        Assert.AreEqual("--fix the /start parser", parsed.Title);
+        Assert.AreEqual(0, parsed.Unknown.Count);
+        Assert.IsTrue(parsed.IsQueryOnly, "titling must never start YAPA");
+
+        Assert.AreEqual("", CommandLine.Parse(["--title", ""]).Title, "an empty title clears");
+    }
+
+    [TestMethod]
+    public void Set_collects_key_value_pairs_in_order()
+    {
+        var parsed = CommandLine.Parse(["--set", "timer.work_minutes", "25", "--set", "text.quote", ""]);
+        CollectionAssert.AreEqual(new[] { AppCommand.Set }, parsed.Commands.ToArray());
+        CollectionAssert.AreEqual(new[] { new KeyValuePair<string, string>("timer.work_minutes", "25"), new KeyValuePair<string, string>("text.quote", "") },
+            parsed.Changes.ToArray());
+        Assert.IsTrue(parsed.IsQueryOnly);
+    }
+
+    [TestMethod]
+    public void Set_or_title_without_values_is_an_error_not_a_command()
+    {
+        var set = CommandLine.Parse(["--set", "timer.work_minutes"]);
+        Assert.AreEqual(1, set.Errors.Count);
+        Assert.AreEqual(0, set.Commands.Count);
+        Assert.AreEqual(0, set.Unknown.Count, "the dangling key isn't reported as an unknown argument too");
+
+        var title = CommandLine.Parse(["--title"]);
+        Assert.AreEqual(1, title.Errors.Count);
+        Assert.AreEqual(0, title.Commands.Count);
+    }
+
+    [TestMethod]
+    public void Settings_with_json_lists_settings_instead_of_opening_the_window()
+    {
+        var parsed = CommandLine.Parse(["--settings", "--json"]);
+        CollectionAssert.AreEqual(new[] { AppCommand.SettingsJson }, parsed.Commands.ToArray());
+        Assert.IsTrue(parsed.IsQueryOnly);
+
+        var window = CommandLine.Parse(["--settings"]);
+        CollectionAssert.AreEqual(new[] { AppCommand.Settings }, window.Commands.ToArray());
+        Assert.IsFalse(window.IsQueryOnly, "opening Settings may start YAPA, as before");
+    }
+
+    [TestMethod]
+    public void Reply_carries_its_exit_code_and_plain_replies_stay_plain()
+    {
+        Assert.AreEqual("Work 12:00", new CommandReply("Work 12:00").ToWire(), "older clients print a success as is");
+        var ok = CommandReply.FromWire("Work 12:00");
+        Assert.AreEqual(("Work 12:00", 0), (ok.Text, ok.ExitCode));
+
+        var refused = CommandReply.FromWire(new CommandReply("yapa2: no such setting", CommandReply.Refused).ToWire());
+        Assert.AreEqual(("yapa2: no such setting", 2), (refused.Text, refused.ExitCode));
+    }
 }
 
 [TestClass]
@@ -138,6 +196,22 @@ public class InstanceChannelTests
         Assert.IsNull(InstanceChannel.TryBecomePrimary(path), "only one primary per socket");
         Assert.AreEqual("got --status,--json", InstanceChannel.Send(["--status", "--json"], path));
     }
+
+    [TestMethod]
+    public void Empty_arguments_and_newlines_survive_forwarding()
+    {
+        var path = SocketPath();
+        using var primary = InstanceChannel.TryBecomePrimary(path)!;
+        string[]? received = null;
+        primary.RequestHandler = args => { received = args; return "ok"; };
+
+        Assert.AreEqual("ok", InstanceChannel.Send(["--set", "text.quote", "", "--title", "two\nlines"], path));
+        CollectionAssert.AreEqual(new[] { "--set", "text.quote", "", "--title", "two\nlines" }, received);
+    }
+
+    [TestMethod]
+    public void Requests_from_older_clients_are_still_read()
+        => CollectionAssert.AreEqual(new[] { "--status", "--json" }, InstanceChannel.Unframe("--status\n--json"));
 
     [TestMethod]
     public void Stale_socket_from_a_crashed_instance_is_replaced()
