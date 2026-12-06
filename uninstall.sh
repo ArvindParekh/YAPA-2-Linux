@@ -25,6 +25,18 @@ else
 fi
 rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/yapa2.desktop"
 
+# The GNOME Shell extension: off, and gone.
+EXT_UUID=yapa2@yetanotherpomodoroapp.github.io
+if gsettings list-keys org.gnome.shell >/dev/null 2>&1; then
+    CURRENT="$(gsettings get org.gnome.shell enabled-extensions)"
+    if [[ $CURRENT == *"$EXT_UUID"* ]]; then
+        gsettings set org.gnome.shell enabled-extensions \
+            "$(python3 -c 'import ast,sys; l=[x for x in ast.literal_eval(sys.argv[1].replace("@as ","")) if x!=sys.argv[2]]; print(str(l))' "$CURRENT" "$EXT_UUID")"
+    fi
+fi
+if [[ $SYSTEM == 1 ]]; then sudo rm -rf "/usr/local/share/gnome-shell/extensions/$EXT_UUID"
+else rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$EXT_UUID"; fi
+
 if [[ $PURGE == 1 ]]; then
     rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/YAPA2" "${XDG_DATA_HOME:-$HOME/.local/share}/YAPA2" "${XDG_CACHE_HOME:-$HOME/.cache}/YAPA2"
     echo "Removed YAPA 2 with its settings and history."

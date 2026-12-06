@@ -20,6 +20,7 @@ public sealed class JournalPageViewModel : SettingsPageViewModel
         _settings = settings;
         _journal = journal;
         _journal.OffRecord.Changed += OnOffRecordChanged;
+        CheckShellExtension();
         OpenDayCommand = new RelayCommand(() => App.Bootstrapper?.Resolve<AppNavigator>().ShowDay());
         ForgetCommand = new RelayCommand(() =>
         {
@@ -74,11 +75,23 @@ public sealed class JournalPageViewModel : SettingsPageViewModel
         ? $"Until {Platform.ClockFormat.ShortTime(until.ToLocalTime())}: nothing is recorded, and nothing from this time is used or sent. Pomodoros still count."
         : "Nothing is recorded, and nothing from this time is used or sent, until you switch it off. Pomodoros still count. Also in the timer's menu, for a set time.";
 
-    public string WindowsDetail => !X11Session.IsX11Desktop
-        ? "Needs an X11 session; on Wayland the desktop keeps this to itself."
+    public string WindowsDetail => !X11Session.IsX11Desktop && !Platform.Linux.DBus.ShellBridge.IsWaylandSession
+        ? "Needs a desktop that says which window is in front (GNOME, on X11 or Wayland)."
+        : !X11Session.IsX11Desktop && !_shellExtension
+            ? "On Wayland this needs YAPA's GNOME Shell extension: it's installed with YAPA and turns on after you log out and back in once."
         : WholeDay
             ? "The app and window title in front, every few seconds while you're at the computer. A playing video counts as being there; a locked screen doesn't."
             : "The app and window title in front, every few seconds while a pomodoro runs.";
+
+    // Whether YAPA's shell extension answered (Wayland only); asked once when the page is made.
+    private bool _shellExtension;
+
+    private async void CheckShellExtension()
+    {
+        if (Platform.Linux.DBus.ShellBridge.Shared is not { } bridge) return;
+        _shellExtension = await bridge.IsAvailableAsync();
+        OnPropertyChanged(nameof(WindowsDetail));
+    }
 
     public bool Forgotten { get; private set; }
 

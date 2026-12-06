@@ -43,10 +43,11 @@ public sealed class NullShellInputRegionMonitor : IShellInputRegionMonitor
 public static class ShellInputRegionMonitor
 {
     /// <summary>
-    /// The X11 monitor on an X11 desktop session, otherwise the null one.
-    /// Under Wayland the compositor routes shell clicks itself, so nothing
-    /// needs avoiding.
+    /// The X11 monitor on an X11 desktop session; on Wayland, the shell's chrome as YAPA's GNOME Shell
+    /// extension reports it (the shell's stage has no input region there to watch); otherwise the null one.
     /// </summary>
     public static IShellInputRegionMonitor Create()
-        => X11Session.IsX11Desktop ? new X11ShellInputRegionMonitor() : new NullShellInputRegionMonitor();
+        => X11Session.IsX11Desktop ? new X11ShellInputRegionMonitor()
+            : YAPA.Avalonia.Platform.Linux.DBus.ShellBridge.Shared is { } bridge ? new YAPA.Avalonia.Platform.ShellChromeMonitor(bridge)
+            : new NullShellInputRegionMonitor();
 }

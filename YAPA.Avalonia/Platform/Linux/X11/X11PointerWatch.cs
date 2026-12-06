@@ -14,7 +14,7 @@ namespace YAPA.Avalonia.Platform.Linux.X11;
 /// It reads the pointer's button state (XQueryPointer) a few times a second, only while
 /// started. That needs no grab, so the click still goes wherever it was aimed. Null off X11.
 /// </summary>
-public sealed class X11PointerWatch : IDisposable
+public sealed class X11PointerWatch : YAPA.Avalonia.Platform.IPointerWatch
 {
     private const uint AnyButton = (1u << 8) | (1u << 9) | (1u << 10); // Button1..3Mask
     private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(35);

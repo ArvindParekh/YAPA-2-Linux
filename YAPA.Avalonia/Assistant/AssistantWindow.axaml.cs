@@ -43,7 +43,7 @@ public partial class AssistantWindow : Window
     private int _recalled = -1; // where Up has got to in _asked; -1 when not walking it
     private bool _following = true; // the reader is at the end of the conversation: new text keeps it in view
     private (int, int, int, int)? _inputRegion;
-    private X11PointerWatch? _outside;
+    private YAPA.Avalonia.Platform.IPointerWatch? _outside;
 
     private readonly ObservableCollection<PaletteRow> _rows = [];
     private int _selected;
@@ -168,7 +168,7 @@ public partial class AssistantWindow : Window
         }
         _shownAt = DateTime.UtcNow;
         Orb.Resume();
-        _outside ??= X11PointerWatch.TryCreate();
+        _outside ??= YAPA.Avalonia.Platform.DesktopSources.PointerWatch();
         _outside?.Start(CardOnScreen, () => Dispatcher.UIThread.Post(Dismiss));
         Activate();
         Card.Classes.Set("shown", true);

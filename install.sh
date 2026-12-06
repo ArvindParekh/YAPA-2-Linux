@@ -91,6 +91,26 @@ $SUDO install -Dm644 "$REPO/YAPA.Avalonia/Assets/yapa2.svg" "$PREFIX_SHARE/icons
 sed "s|@EXEC@|$PREFIX_BIN/yapa2|g" "$REPO/packaging/yapa2.desktop.in" > "$OUT/yapa2.desktop"
 $SUDO install -Dm644 "$OUT/yapa2.desktop" "$PREFIX_SHARE/applications/yapa2.desktop"
 
+# ── GNOME Shell extension: what a Wayland session keeps from an X11 app ─────
+# (the window in front for Your day, the pointer, the dock's place). Installed and turned on everywhere,
+# so moving to Wayland just works; on X11 it loads and sits idle. GNOME starts a new extension at the
+# next log-in.
+EXT_UUID=yapa2@yetanotherpomodoroapp.github.io
+if command -v gnome-shell >/dev/null 2>&1; then
+    EXT_DIR="$PREFIX_SHARE/gnome-shell/extensions/$EXT_UUID"
+    $SUDO rm -rf "$EXT_DIR"
+    $SUDO mkdir -p "$EXT_DIR"
+    $SUDO cp -r "$REPO/packaging/gnome-shell-extension/$EXT_UUID"/. "$EXT_DIR/"
+    if [[ $MODE == user ]] && gsettings list-keys org.gnome.shell >/dev/null 2>&1; then
+        CURRENT="$(gsettings get org.gnome.shell enabled-extensions)"
+        if [[ $CURRENT != *"$EXT_UUID"* ]]; then
+            UPDATED="$(python3 -c 'import ast,sys; v=sys.argv[1].replace("@as ",""); l=ast.literal_eval(v); l.append(sys.argv[2]); print(str(l))' "$CURRENT" "$EXT_UUID")"
+            gsettings set org.gnome.shell enabled-extensions "$UPDATED"
+            echo "==> Turned on YAPA's GNOME Shell extension (it starts at your next log-in)"
+        fi
+    fi
+fi
+
 gtk-update-icon-cache -q -t -f "$PREFIX_SHARE/icons/hicolor" 2>/dev/null || true
 update-desktop-database -q "$PREFIX_SHARE/applications" 2>/dev/null || true
 

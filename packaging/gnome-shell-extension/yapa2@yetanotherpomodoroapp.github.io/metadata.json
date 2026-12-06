@@ -1,0 +1,8 @@
+{
+  "uuid": "yapa2@yetanotherpomodoroapp.github.io",
+  "name": "YAPA 2",
+  "description": "Lets the YAPA 2 timer see what Wayland keeps from it: the window in front (for Your day), where the pointer is, and where the dock and top bar take clicks. It answers only YAPA itself.",
+  "shell-version": ["46", "47", "48", "49", "50"],
+  "url": "https://github.com/ArvindParekh/YAPA-2-Linux",
+  "version": 1
+}

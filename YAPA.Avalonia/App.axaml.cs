@@ -42,6 +42,7 @@ public partial class App : Application
 
         // Effects hang off engine transitions; resolve them before anything can start the timer.
         bs.StartEffects();
+        _ = YAPA.Avalonia.Platform.Linux.DBus.ShellBridge.Shared?.LogStatusAsync();
         bs.Resolve<IPomodoroEngine>().Transitioned += t =>
             Trace.WriteLine($"[timer] {t} · {bs.Resolve<IPomodoroEngine>().Elapsed}s elapsed, pomodoro {bs.Resolve<IPomodoroEngine>().Index}");
 

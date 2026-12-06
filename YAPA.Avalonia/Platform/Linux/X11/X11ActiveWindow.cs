@@ -14,7 +14,7 @@ public sealed record ActiveWindow(string Class, string Instance, string Title, i
 /// read from the X server on a connection of its own. Null off X11 (a Wayland session
 /// keeps both to the compositor).
 /// </summary>
-public sealed class X11ActiveWindow : IDisposable
+public sealed class X11ActiveWindow : YAPA.Avalonia.Platform.IActiveWindowSource
 {
     private const string Xss = "libXss.so.1";
 

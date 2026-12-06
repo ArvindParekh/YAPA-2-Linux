@@ -248,7 +248,7 @@ public sealed class CompanionView : Control
     /// <summary>The pointer relative to its eyes, in design pixels; null when unknown.</summary>
     private (double X, double Y)? PointerFromEyes()
     {
-        if (X11PointerLocator.Shared?.Read() is not { } pointer) return null;
+        if (YAPA.Avalonia.Platform.DesktopSources.Pointer() is not { } pointer) return null;
         var eyes = this.PointToScreen(new Point(CharacterX, SeatFromTop - (Seat - 60)));
         // Screen pixels to design pixels: the control's on-screen width against its design width.
         var topLeft = this.PointToScreen(new Point(0, 0));

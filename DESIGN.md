@@ -155,6 +155,21 @@ rules (`JournalPrompt.System`): everyday words, titles of at most 6 words, no to
 names, and project names reused from earlier days. `JournalPrompt.Style` is part of every
 fingerprint, so a change of style rewrites each day once, when it's next opened.
 
+## Wayland
+
+YAPA stays an X11 app and runs under XWayland on a Wayland session (Avalonia 12.0 has no Wayland
+backend, and native Wayland clients can't place themselves or stay on top). Mutter still runs its X11
+window manager for XWayland clients, so keep-on-top, positioning, the transparent click-through margin and
+Show Desktop all behave as on X11. What a Wayland session hides from an X11 client comes from YAPA's GNOME
+Shell extension (`packaging/gnome-shell-extension`, Shell 46–50), over D-Bus (`ShellBridge`), answered
+only to YAPA's own process: the window in front (Your day's recording), the pointer and its buttons (the
+companion's eyes; closing the command bar on a click elsewhere) and the shell's clickable chrome (keeping
+the timer out of the dock). Idle time comes from Mutter's IdleMonitor. `DesktopSources` picks X11 or the
+bridge for the session. install.sh installs and turns the extension on (it starts at the next log-in; on
+X11 it sits idle). Checked end to end in a nested Wayland GNOME Shell 46: the timer stays above a native
+Wayland window, the command bar closes on a click in it, windows are recorded and the dock is avoided.
+Fractional scaling on GNOME 50 is untested.
+
 ## Decisions worth knowing
 
 - **Existing profiles move to Studio once.** The classic timer used to be the default, so

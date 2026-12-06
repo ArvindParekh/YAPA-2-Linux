@@ -37,7 +37,7 @@ public sealed class ActivityRecorder : IDisposable
     private readonly OffTheRecord _offRecord;
     private readonly Timer _timer;
     private readonly object _gate = new();
-    private X11ActiveWindow? _x11;
+    private YAPA.Avalonia.Platform.IActiveWindowSource? _x11;
     private bool _x11Tried;
     private bool _running;
     private bool _working;
@@ -156,8 +156,8 @@ public sealed class ActivityRecorder : IDisposable
         if (!_x11Tried)
         {
             _x11Tried = true;
-            _x11 = X11ActiveWindow.TryCreate();
-            if (_x11 == null) Trace.WriteLine("[journal] no X11: windows aren't recorded");
+            _x11 = YAPA.Avalonia.Platform.DesktopSources.ActiveWindow();
+            if (_x11 == null) Trace.WriteLine("[journal] no X11 and no shell extension: windows aren't recorded");
         }
         if (_x11 == null)
         {
