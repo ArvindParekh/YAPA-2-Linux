@@ -237,7 +237,8 @@ public sealed partial class TimerFace : ObservableObject
 
     private void UpdateTime()
     {
-        TimeDisplay = (_timer!.IsOverrun ? "+" : "") + _timer.TimeText;
+        // TimeText carries the overrun's "+" already (FormatOverrun).
+        TimeDisplay = _timer!.TimeText;
         IsOverrun = _timer.IsOverrun;
         CursorOn = !CursorOn;
     }
