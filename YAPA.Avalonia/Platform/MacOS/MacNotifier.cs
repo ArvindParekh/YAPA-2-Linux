@@ -108,8 +108,10 @@ internal sealed class MacNotifier : IDesktopNotifier
             if (_tried) return _center;
             _tried = true;
             using var pool = ObjC.Pool.Push();
+            // An identifier isn't enough: run as `dotnet x.dll`, the main bundle is the SDK's folder, which has one.
             var bundle = ObjC.Send(ObjC.Class("NSBundle"), "mainBundle");
-            if (ObjC.Send(bundle, "bundleIdentifier") == IntPtr.Zero)
+            var path = ObjC.ToText(ObjC.Send(bundle, "bundlePath")) ?? "";
+            if (ObjC.Send(bundle, "bundleIdentifier") == IntPtr.Zero || !path.EndsWith(".app", StringComparison.Ordinal))
             {
                 Trace.WriteLine("[notify] not running from YAPA 2.app: notices go through osascript");
                 return IntPtr.Zero;
