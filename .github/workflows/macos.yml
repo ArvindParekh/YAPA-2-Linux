@@ -1,12 +1,16 @@
 # Builds, tests and installs YAPA 2 on a real Mac, then starts it and takes a screenshot.
-# Manual only (macOS minutes are scarce): gh workflow run macos.yml --ref macos
+# On demand only, since macOS minutes are scarce: put [mac ci] in a commit message pushed to the macos branch,
+# or, once this file is on the default branch, gh workflow run macos.yml --ref <branch>.
 name: macOS
 
 on:
   workflow_dispatch:
+  push:
+    branches: [macos]
 
 jobs:
   mac:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mac ci]')
     runs-on: macos-latest   # Apple Silicon
     timeout-minutes: 30
     env:

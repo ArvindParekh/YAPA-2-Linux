@@ -92,6 +92,6 @@ Familiar reads the same files and runs the same `yapa2 --status --json`.
 - `dotnet test YAPA.Avalonia.MacTests` on a Mac calls every native binding for real (NSString round trip,
   libproc, IOKit, CoreGraphics session, AudioQueue playing and draining silence, the notifier's fallback).
   It is not in `YAPA.sln`, so the Linux suite is unchanged; on Linux it reports everything skipped.
-- `.github/workflows/macos.yml` (manual: `gh workflow run macos.yml --ref macos`) builds and tests on
+- `.github/workflows/macos.yml` (on demand: a commit message with `[mac ci]` pushed to `macos`) builds and tests on
   `macos-latest`, runs `scripts/install-macos.sh`, starts the installed app on a scratch `YAPA_HOME`, drives
   it with `yapa2 --status --json` / `--start` / `--quit`, and uploads screenshots and the zipped app.
