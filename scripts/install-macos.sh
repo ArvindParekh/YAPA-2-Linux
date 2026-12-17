@@ -103,11 +103,12 @@ cat > "$BIN/yapa2" <<SHIM
 # Started with nothing running, the app is opened through LaunchServices, so it lives on as an app of its own
 # rather than as a child of this terminal.
 exe="$APP/Contents/MacOS/YAPA.Avalonia"
-# Running: everything goes to it. Questions and settings never start it (as on Linux), so they run here.
-if "\$exe" --status >/dev/null 2>&1; then exec "\$exe" "\$@"; fi
+# Questions and settings never start it (as on Linux), so they run here and ask it if it is there.
 for arg in "\$@"; do
   case "\$arg" in --status|--settings|--title|--set|--help|-h|--version|--quit) exec "\$exe" "\$@" ;; esac
 done
+# Running: the rest goes to it too.
+if "\$exe" --status >/dev/null 2>&1; then exec "\$exe" "\$@"; fi
 exec /usr/bin/open -g -a "$APP" --args "\$@"
 SHIM
 chmod 755 "$BIN/yapa2"

@@ -7,6 +7,7 @@ using YAPA.Avalonia.Audio.CoreAudio;
 using YAPA.Avalonia.Journal;
 using YAPA.Avalonia.Platform;
 using YAPA.Avalonia.Platform.MacOS;
+using YAPA.Avalonia.SingleInstance;
 
 [assembly: System.Runtime.Versioning.SupportedOSPlatform("macos")]
 
@@ -24,6 +25,24 @@ public class MacPlatformTests
     {
         if (!OperatingSystem.IsMacOS()) Assert.Inconclusive("macOS only");
         Environment.SetEnvironmentVariable("YAPA_HOME", Path.Combine(Path.GetTempPath(), "yapa-mactests-" + Guid.NewGuid().ToString("N")[..8]));
+    }
+
+    [TestMethod]
+    [Timeout(15000)]
+    public void The_instance_socket_closes_while_its_accept_loop_waits()
+    {
+        // Closing a listening socket doesn't wake accept() on macOS, and .NET waits for it: quitting hung here.
+        var path = Path.Combine("/tmp", "yapa-mactest-" + Guid.NewGuid().ToString("N")[..8] + ".sock");
+        var channel = InstanceChannel.TryBecomePrimary(path);
+        Assert.IsNotNull(channel);
+        channel.RequestHandler = args => string.Join(",", args);
+        Assert.AreEqual("--status,--json", InstanceChannel.Send(["--status", "--json"], path));
+
+        var clock = Stopwatch.StartNew();
+        channel.Dispose();
+        Assert.IsTrue(clock.Elapsed < TimeSpan.FromSeconds(4), $"Dispose took {clock.Elapsed}");
+        Assert.IsFalse(File.Exists(path));
+        Assert.IsNull(InstanceChannel.Send(["--status"], path));
     }
 
     [TestMethod]

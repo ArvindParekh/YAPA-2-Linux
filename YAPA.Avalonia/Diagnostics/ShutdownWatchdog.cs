@@ -24,7 +24,7 @@ public static class ShutdownWatchdog
             Thread.Sleep(Limit);
             Trace.WriteLine($"[app] still shutting down after {Limit.TotalSeconds:0} s; leaving now");
             // Not Environment.Exit: that runs exit handlers, which may wait on whatever is stuck.
-            if (OperatingSystem.IsLinux()) _exit(0);
+            if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()) _exit(0);
             Environment.Exit(0);
         })
         {

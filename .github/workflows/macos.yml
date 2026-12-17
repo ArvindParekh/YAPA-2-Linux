@@ -65,7 +65,8 @@ jobs:
             set +e; ask --status --json > "$RUNNER_TEMP/status.json" 2>"$RUNNER_TEMP/status.err"; rc=$?; set -e
             echo "$(date +%T) try $i: exit $rc $(cat "$RUNNER_TEMP/status.json" "$RUNNER_TEMP/status.err" | tr '\n' ' ')"
             [ $rc -eq 142 ] && diag "--status timed out"
-            if [ $rc -eq 0 ] && ! grep -q '"running":false' "$RUNNER_TEMP/status.json"; then up=1; break; fi
+            # Until the app has finished starting, the socket is up but answers with nothing.
+            if [ $rc -eq 0 ] && grep -q '"running":' "$RUNNER_TEMP/status.json" && ! grep -q '"running":false' "$RUNNER_TEMP/status.json"; then up=1; break; fi
             sleep 1
           done
           [ -n "$up" ] || { diag "YAPA did not come up"; exit 1; }
@@ -78,7 +79,8 @@ jobs:
           t 30 screencapture -x shots/2-running.png || echo "screencapture: $?"
           ask --settings --json > shots/settings.json
           ask --quit
-          sleep 3
+          for i in $(seq 1 10); do pgrep -f 'MacOS/YAPA.Avalonia' >/dev/null || break; sleep 1; done
+          echo "gone $i s after --quit"; grep -E 'exiting|services stopped|still shutting down' "$YAPA_HOME"/cache/*.log || true
           if pgrep -f 'MacOS/YAPA.Avalonia'; then diag "still running after --quit"; exit 1; fi
           cp "$RUNNER_TEMP/yapa-stdout.log" shots/ || true
           find "$YAPA_HOME" -name '*.log' -exec cp {} shots/ \; || true

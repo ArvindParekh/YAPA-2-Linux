@@ -176,8 +176,29 @@ public sealed class InstanceChannel : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        if (OperatingSystem.IsMacOS()) WakeAcceptLoop();
         try { _listener.Dispose(); } catch { /* shutting down */ }
         TryDelete(_path);
+    }
+
+    /// <summary>
+    /// On macOS, closing a listening socket doesn't wake a thread blocked in accept(), and .NET's close
+    /// waits for that thread to leave: forever. A connection of our own wakes it; the loop takes it for a
+    /// liveness probe, sees it is disposed and returns, and only then is the listener closed.
+    /// </summary>
+    private void WakeAcceptLoop()
+    {
+        try
+        {
+            using var wake = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+            wake.Connect(new UnixDomainSocketEndPoint(_path));
+        }
+        catch (SocketException)
+        {
+            return; // nothing is listening, so nothing is blocked in accept
+        }
+        // Bounded: the loop may be busy answering a request, which has its own timeouts.
+        _thread.Join(IoTimeout);
     }
 
     private static void TryDelete(string path)
