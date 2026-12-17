@@ -36,29 +36,50 @@ jobs:
         run: scripts/install-macos.sh --no-login
 
       - name: Start it (isolated profile, silent) and ask it over the CLI
+        timeout-minutes: 8
         run: |
           export YAPA_HOME="$RUNNER_TEMP/yapa-home"
-          mkdir -p "$YAPA_HOME/config"
+          mkdir -p "$YAPA_HOME/config" shots
           echo '{"PomodoroEngine":{"Volume":0.0},"Ambience":{"Volume":0.0,"TickVolume":0.0}}' > "$YAPA_HOME/config/settings.json"
+          # Every call is bounded: a hang shows up as a timeout and a stack sample, not a silent cancelled job.
+          t() { local secs=$1; shift; perl -e 'alarm shift; exec @ARGV' "$secs" "$@"; }
+          diag() {
+            echo "::group::diagnostics: $1"
+            ps -axo pid,ppid,etime,stat,command | grep -i '[Y]APA' || true
+            for p in $(pgrep -f 'MacOS/YAPA.Avalonia'); do
+              sudo sample "$p" 3 -file "shots/sample-$p.txt" >/dev/null 2>&1 || true
+              echo "--- sample $p"; grep -E 'Thread_|^ {0,12}[+!:|]' "shots/sample-$p.txt" | head -120 || true
+            done
+            echo "--- app stdout"; cat "$RUNNER_TEMP/yapa-stdout.log" || true
+            find "$YAPA_HOME" -name '*.log' -exec sh -c 'echo "--- $1"; tail -80 "$1"' _ {} \;
+            ls -la "${TMPDIR:-/tmp}" | grep -i yapa || true
+            echo "::endgroup::"
+          }
+          trap 'diag "step failed"' ERR
+          ask() { t 20 "$HOME/.local/bin/yapa2" "$@"; }
+
           "$HOME/Applications/YAPA 2.app/Contents/MacOS/YAPA.Avalonia" > "$RUNNER_TEMP/yapa-stdout.log" 2>&1 &
-          for i in $(seq 1 60); do
-            if "$HOME/.local/bin/yapa2" --status --json > "$RUNNER_TEMP/status.json" 2>/dev/null && ! grep -q '"running":false' "$RUNNER_TEMP/status.json"; then break; fi
+          echo "app pid $!"
+          up=
+          for i in $(seq 1 45); do
+            set +e; ask --status --json > "$RUNNER_TEMP/status.json" 2>"$RUNNER_TEMP/status.err"; rc=$?; set -e
+            echo "$(date +%T) try $i: exit $rc $(cat "$RUNNER_TEMP/status.json" "$RUNNER_TEMP/status.err" | tr '\n' ' ')"
+            [ $rc -eq 142 ] && diag "--status timed out"
+            if [ $rc -eq 0 ] && ! grep -q '"running":false' "$RUNNER_TEMP/status.json"; then up=1; break; fi
             sleep 1
           done
-          echo "status:"; cat "$RUNNER_TEMP/status.json"; echo
-          grep -q '"running":false' "$RUNNER_TEMP/status.json" && { echo "YAPA did not come up"; cat "$RUNNER_TEMP/yapa-stdout.log"; exit 1; }
+          [ -n "$up" ] || { diag "YAPA did not come up"; exit 1; }
           sleep 3
-          mkdir -p shots
-          screencapture -x shots/1-started.png || true
-          "$HOME/.local/bin/yapa2" --start
+          t 30 screencapture -x shots/1-started.png || echo "screencapture: $?"
+          ask --start
           sleep 4
-          "$HOME/.local/bin/yapa2" --status --json | tee "$RUNNER_TEMP/status-running.json"
+          ask --status --json | tee "$RUNNER_TEMP/status-running.json"; echo
           grep -q '"phase":"Work"' "$RUNNER_TEMP/status-running.json"
-          screencapture -x shots/2-running.png || true
-          "$HOME/.local/bin/yapa2" --settings --json > shots/settings.json
-          "$HOME/.local/bin/yapa2" --quit
+          t 30 screencapture -x shots/2-running.png || echo "screencapture: $?"
+          ask --settings --json > shots/settings.json
+          ask --quit
           sleep 3
-          ! pgrep -x YAPA.Avalonia
+          if pgrep -f 'MacOS/YAPA.Avalonia'; then diag "still running after --quit"; exit 1; fi
           cp "$RUNNER_TEMP/yapa-stdout.log" shots/ || true
           find "$YAPA_HOME" -name '*.log' -exec cp {} shots/ \; || true
 

@@ -37,8 +37,8 @@ public sealed class InstanceChannel : IDisposable
     /// </summary>
     public Func<string[], string>? RequestHandler { get; set; }
 
-    /// <summary>sun_path is 108 bytes on Linux, including the terminating NUL.</summary>
-    private const int MaxSocketPathBytes = 107;
+    /// <summary>sun_path, less its terminating NUL: 108 bytes on Linux, 104 on macOS.</summary>
+    private static readonly int MaxSocketPathBytes = OperatingSystem.IsMacOS() ? 103 : 107;
 
     public static string DefaultSocketPath => ChooseSocketPath(Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR"), Path.GetTempPath(), AppPaths.InstanceKey);
 
