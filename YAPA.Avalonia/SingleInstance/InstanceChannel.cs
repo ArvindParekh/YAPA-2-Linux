@@ -155,6 +155,17 @@ public sealed class InstanceChannel : IDisposable
             {
                 client.ReceiveTimeout = (int)IoTimeout.TotalMilliseconds;
                 client.SendTimeout = (int)IoTimeout.TotalMilliseconds;
+            }
+            catch (SocketException e) when (e.SocketErrorCode == SocketError.InvalidArgument)
+            {
+                // macOS refuses socket options once both directions are shut: a liveness probe that
+                // already hung up, which Linux lets through to the empty-request check below.
+                client.Dispose();
+                continue;
+            }
+
+            try
+            {
                 using var stream = new NetworkStream(client, ownsSocket: true);
                 using var reader = new StreamReader(stream, Encoding.UTF8, leaveOpen: true);
                 var request = reader.ReadToEnd();

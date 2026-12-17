@@ -60,6 +60,10 @@ delete settings and history.
 
 The tray icon on GNOME needs the AppIndicator extension. Ubuntu ships it enabled.
 
+On a Mac (Apple silicon, macOS 14+), check out the `macos` branch and run
+`scripts/install-macos.sh`: it builds `~/Applications/YAPA 2.app` and the same
+`yapa2` command. See [docs/macos.md](docs/macos.md) for what maps to what.
+
 ## Using it
 
 | | |
