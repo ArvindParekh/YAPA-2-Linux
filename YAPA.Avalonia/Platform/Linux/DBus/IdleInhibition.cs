@@ -27,6 +27,9 @@ public sealed class IdleInhibition : IDisposable
     /// <summary>Something keeps the session from going idle, and the screen isn't locked.</summary>
     public async Task<bool> IsWatchingAsync()
     {
+        // macOS: a display-sleep assertion (what a playing video takes), unless the screen is locked.
+        if (OperatingSystem.IsMacOS() && _bus == null)
+            return !MacOS.MacSession.IsScreenLocked() && MacOS.MacSession.DisplayHeldAwake();
         if (_bus == null || await _bus.GetAsync().ConfigureAwait(false) is not { } connection) return false;
         try
         {

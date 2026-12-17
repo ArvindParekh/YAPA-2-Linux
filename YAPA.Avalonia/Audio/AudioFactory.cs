@@ -11,6 +11,10 @@ namespace YAPA.Avalonia.Audio;
 public static class AudioFactory
 {
     public const string InProcessBackendName = "PulseAudio (in-process)";
+    public const string CoreAudioBackendName = "Core Audio (in-process)";
+
+    /// <summary>What plays sounds in process on this OS, for the Sounds page.</summary>
+    public static string StreamBackendName => OperatingSystem.IsMacOS() ? CoreAudioBackendName : InProcessBackendName;
 
     /// <summary>
     /// YAPA_SILENT_AUDIO=1 replaces every player with a silent one. Used by the
@@ -35,6 +39,10 @@ public static class AudioFactory
             var fallback = new ProcessCueBackend(ExecutableResolver.Default, SystemProcessLauncher.Instance, AppPaths.CacheDirectory);
 
             CueStreamFactory? openStream = null;
+            if (OperatingSystem.IsMacOS())
+            {
+                return new CuePlayer(SoundLibrary.Shared, CoreAudioCueStreams(), CoreAudioBackendName, fallback);
+            }
             if (PulseSimpleNative.TryLoad(out var reason))
                 openStream = (int rate, int channels, out string error) => PulseSimpleStream.TryOpen(rate, channels, out error);
             else if (OperatingSystem.IsLinux())
@@ -69,4 +77,8 @@ public static class AudioFactory
             return new NullMusicPlayer();
         }
     }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("macos")]
+    private static CueStreamFactory CoreAudioCueStreams()
+        => (int rate, int channels, out string error) => CoreAudio.AudioQueueStream.TryOpen(rate, channels, PulseSimpleStream.TargetLatency, out error);
 }

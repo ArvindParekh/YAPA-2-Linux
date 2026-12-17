@@ -7,7 +7,6 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using System.ComponentModel;
 using YAPA.Avalonia.Companion;
-using YAPA.Avalonia.Platform.Linux.X11;
 using YAPA.Avalonia.Specifics;
 using YAPA.Avalonia.Themes;
 using YAPA.Avalonia.Themes.Faces;
@@ -220,7 +219,7 @@ public partial class ThemedTimerWindow : TimerWindowBase
     /// <summary>Clicks in the shadow's margin go to whatever is underneath, as if the face (and the companion) were the window.</summary>
     private void UpdateInputRegion()
     {
-        if (_view == null || TryGetPlatformHandle() is not { HandleDescriptor: "XID" } handle || handle.Handle == IntPtr.Zero) return;
+        if (_view == null) return;
         var s = RenderScaling;
         var scale = Page.Width > 0 ? Bounds.Width / Page.Width : 1;
         (int, int, int, int)? Area(Control control, Rect area) => control.TranslatePoint(area.TopLeft, this) is { } o
@@ -229,7 +228,7 @@ public partial class ThemedTimerWindow : TimerWindowBase
         var regions = new System.Collections.Generic.List<(int, int, int, int)>();
         if (Area(_view, new Rect(_view.Bounds.Size)) is { } face) regions.Add(face);
         if (Pal.IsVisible && Area(Pal, Pal.CharacterArea) is { } pal) regions.Add(pal);
-        if (regions.Count > 0) X11Window.SetInputRegion(handle.Handle, regions);
+        if (regions.Count > 0) YAPA.Avalonia.Platform.NativeWindow.SetInputRegion(this, regions);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

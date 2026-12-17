@@ -29,21 +29,32 @@ public static class PausingApps
         DateTime? nowUtc = null)
     {
         var names = apps.Select(Squash).Where(n => n.Length > 1).ToList();
-        if (names.Count == 0 || !Directory.Exists(proc)) return false;
-        var now = nowUtc ?? DateTime.UtcNow;
+        if (names.Count == 0) return false;
+        // macOS has no /proc: the same walk over libproc's process list and executable paths
+        // (Tor Browser runs from …/Tor Browser.app/Contents/MacOS/firefox).
+        if (OperatingSystem.IsMacOS() && proc == "/proc")
+            return AnyRunning(names, Platform.MacOS.MacProcesses.Ids(), Platform.MacOS.MacProcesses.Program, known, nowUtc ?? DateTime.UtcNow);
+        if (!Directory.Exists(proc)) return false;
+        var processes = Enumerate(proc).Select(dir => (Pid: Path.GetFileName(dir), Dir: dir))
+            .Where(p => p.Pid.Length > 0 && p.Pid.All(char.IsAsciiDigit)).ToList();
+        var dirs = processes.ToDictionary(p => p.Pid, p => p.Dir);
+        return AnyRunning(names, processes.Select(p => p.Pid), pid => Program(dirs[pid]), known, nowUtc ?? DateTime.UtcNow);
+    }
+
+    private static bool AnyRunning(List<string> names, IEnumerable<string> pids, Func<string, string?> read,
+        Dictionary<string, KnownProgram>? known, DateTime now)
+    {
         var seen = known != null ? new HashSet<string>() : null;
         var found = false;
-        foreach (var dir in Enumerate(proc))
+        foreach (var pid in pids)
         {
-            var pid = Path.GetFileName(dir);
-            if (pid.Length == 0 || !pid.All(char.IsAsciiDigit)) continue;
             seen?.Add(pid);
             string? program;
             if (known != null && known.TryGetValue(pid, out var cached) && now - cached.FirstSeenUtc >= Settled)
                 program = cached.Program;
             else
             {
-                program = Program(dir);
+                program = read(pid);
                 // Unreadable (gone already): not remembered.
                 if (known != null && program != null)
                     known[pid] = new KnownProgram(program, known.TryGetValue(pid, out var was) ? was.FirstSeenUtc : now);

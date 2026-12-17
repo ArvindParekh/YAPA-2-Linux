@@ -664,7 +664,7 @@ public sealed partial class AboutPageViewModel : SettingsPageViewModel
     {
         try
         {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("xdg-open", path) { UseShellExecute = false });
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(YAPA.Avalonia.Platform.Opener.Command, path) { UseShellExecute = false });
         }
         catch (Exception e)
         {

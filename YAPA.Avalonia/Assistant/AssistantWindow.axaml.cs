@@ -12,7 +12,6 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Threading;
-using YAPA.Avalonia.Platform.Linux.X11;
 using YAPA.Avalonia.Services;
 using YAPA.Avalonia.Specifics;
 using YAPA.Avalonia.ViewModels;
@@ -244,12 +243,7 @@ public partial class AssistantWindow : Window
 
     private void ApplyShellState()
     {
-        if (TryGetPlatformHandle() is not { HandleDescriptor: "XID" } handle || handle.Handle == IntPtr.Zero) return;
-        var xid = handle.Handle;
-        X11Window.SuppressCompositorShadow(xid);
-        X11Window.SetAbove(xid, true);
-        X11Window.SetSkipTaskbar(xid, true);
-        X11Window.SetOnAllWorkspaces(xid, _general.ShowOnAllWorkspaces);
+        YAPA.Avalonia.Platform.NativeWindow.ApplyFloating(this, _general.ShowOnAllWorkspaces);
         _inputRegion = null; // the server forgets nothing, but re-sending after a map is cheap insurance
         UpdateInputRegion();
     }
@@ -257,14 +251,14 @@ public partial class AssistantWindow : Window
     /// <summary>Clicks in the transparent margin go to whatever is underneath.</summary>
     private void UpdateInputRegion()
     {
-        if (TryGetPlatformHandle() is not { HandleDescriptor: "XID" } handle || handle.Handle == IntPtr.Zero) return;
+        if (TryGetPlatformHandle() is not { Handle: var native } || native == IntPtr.Zero) return;
         var bounds = Card.Bounds;
         if (bounds.Width <= 0 || bounds.Height <= 0) return;
         var s = RenderScaling;
         var region = ((int)Math.Floor(bounds.X * s), (int)Math.Floor(bounds.Y * s), (int)Math.Ceiling(bounds.Width * s), (int)Math.Ceiling(bounds.Height * s));
         if (_inputRegion == region) return;
         _inputRegion = region;
-        X11Window.SetInputRegion(handle.Handle, region);
+        YAPA.Avalonia.Platform.NativeWindow.SetInputRegion(this, region);
     }
 
     private void OnDeactivated(object? sender, EventArgs e)

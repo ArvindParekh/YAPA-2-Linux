@@ -5,7 +5,6 @@ using Avalonia.Media;
 using Avalonia;
 using Avalonia.Threading;
 using YAPA.Avalonia.Companion;
-using YAPA.Avalonia.Platform.Linux.X11;
 using YAPA.Avalonia.ViewModels;
 using YAPA.Shared.Contracts;
 
@@ -71,16 +70,15 @@ public partial class MotivationalWindow : TimerWindowBase
     /// <summary>With the companion, the room above the card lets clicks through, except on the companion.</summary>
     private void UpdateInputRegion()
     {
-        if (TryGetPlatformHandle() is not { HandleDescriptor: "XID" } handle || handle.Handle == System.IntPtr.Zero) return;
         if (!_companion.Enabled)
         {
-            X11Window.SetInputRegion(handle.Handle, ((int X, int Y, int Width, int Height)?)null);
+            YAPA.Avalonia.Platform.NativeWindow.SetInputRegion(this, null);
             return;
         }
         var s = RenderScaling;
         (int, int, int, int) Px(Rect r) => ((int)System.Math.Floor(r.X * s), (int)System.Math.Floor(r.Y * s), (int)System.Math.Ceiling(r.Width * s), (int)System.Math.Ceiling(r.Height * s));
         var pal = Pal.CharacterArea.Translate(new Vector(Pal.Bounds.X, Pal.Bounds.Y));
-        X11Window.SetInputRegion(handle.Handle, [Px(new Rect(0, Perch, CardWidth, CardHeight)), Px(pal)]);
+        YAPA.Avalonia.Platform.NativeWindow.SetInputRegion(this, [Px(new Rect(0, Perch, CardWidth, CardHeight)), Px(pal)]);
     }
 
     protected override void OnOpened(System.EventArgs e)

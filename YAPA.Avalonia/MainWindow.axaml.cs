@@ -6,7 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using YAPA.Avalonia.Companion;
-using YAPA.Avalonia.Platform.Linux.X11;
+using YAPA.Avalonia.Platform;
 using YAPA.Avalonia.Windows;
 
 namespace YAPA.Avalonia;
@@ -97,10 +97,9 @@ public partial class MainWindow : TimerWindowBase
     /// <summary>With the companion, the room above the timer lets clicks through, except on the companion.</summary>
     private void UpdateInputRegion()
     {
-        if (TryGetPlatformHandle() is not { HandleDescriptor: "XID" } handle || handle.Handle == IntPtr.Zero) return;
         if (!_companion.Enabled)
         {
-            X11Window.SetInputRegion(handle.Handle, ((int X, int Y, int Width, int Height)?)null);
+            NativeWindow.SetInputRegion(this, null);
             return;
         }
         var s = RenderScaling;
@@ -109,7 +108,7 @@ public partial class MainWindow : TimerWindowBase
             (int)Math.Ceiling(r.Width * scale * s), (int)Math.Ceiling(r.Height * scale * s));
         var plate = new Rect(0, Perch, DesignWidth, Page.Height - Perch);
         var pal = Pal.CharacterArea.Translate(new Vector(Pal.Bounds.X, Pal.Bounds.Y));
-        X11Window.SetInputRegion(handle.Handle, [Px(plate), Px(pal)]);
+        NativeWindow.SetInputRegion(this, [Px(plate), Px(pal)]);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

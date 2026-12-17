@@ -17,6 +17,12 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // Opened from the Dock, Finder or launchd, a macOS app gets launchd's bare PATH (/usr/bin:/bin:…), without
+        // Homebrew or ~/.local/bin. Claude Code, git and ffmpeg live there, and what they start needs it too.
+        if (OperatingSystem.IsMacOS())
+            Environment.SetEnvironmentVariable("PATH", string.Join(':', Audio.ExecutableResolver.BuildSearchPath(
+                Environment.GetEnvironmentVariable("PATH"), Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))));
+
         var parsed = CommandLine.Parse(args);
         if (parsed.Help)
         {

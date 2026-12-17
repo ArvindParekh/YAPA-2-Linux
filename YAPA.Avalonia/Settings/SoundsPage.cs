@@ -420,7 +420,7 @@ public sealed class SoundsPageViewModel : SettingsPageViewModel
         MediaLibrary.LibraryFiles(); // creates the folder if needed
         try
         {
-            using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("xdg-open") { ArgumentList = { MediaLibrary.Folder }, UseShellExecute = false });
+            using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(YAPA.Avalonia.Platform.Opener.Command) { ArgumentList = { MediaLibrary.Folder }, UseShellExecute = false });
         }
         catch (Exception e)
         {

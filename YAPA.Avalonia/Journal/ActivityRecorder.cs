@@ -270,7 +270,10 @@ public sealed class ActivityRecorder : IDisposable
     /// </summary>
     public static bool IsDesktop(ActiveWindow window)
         => window.Class is "Gjs" or "gjs" && window.Title.StartsWith("Desktop Icons", StringComparison.Ordinal)
-           || window.Class is "gnome-shell" or "Gnome-shell" or "desktop_window" or "Xfdesktop" or "plasmashell";
+           || window.Class is "gnome-shell" or "Gnome-shell" or "desktop_window" or "Xfdesktop" or "plasmashell"
+           // macOS: Finder in front with no window is the desktop; the login window is the lock screen.
+           || window.Class is "Finder" && window.Title.Length == 0
+           || window.Class is "loginwindow" or "Dock" or "SystemUIServer";
 
     /// <summary>A name people use for the app, from its window class.</summary>
     public static string AppName(ActiveWindow window)
@@ -281,12 +284,12 @@ public sealed class ActivityRecorder : IDisposable
         return c.ToLowerInvariant() switch
         {
             "com.anthropic.claude" or "claude" => "Claude",
-            "zen" or "zen-browser" => "Zen",
+            "zen" or "zen-browser" or "zen browser" => "Zen",
             "firefox" or "firefox_firefox" => "Firefox",
-            "google-chrome" => "Chrome",
+            "google-chrome" or "google chrome" => "Chrome",
             "chromium" or "chromium-browser" => "Chromium",
-            "brave-browser" => "Brave",
-            "code" or "code-oss" => "VS Code",
+            "brave-browser" or "brave browser" => "Brave",
+            "code" or "code-oss" or "visual studio code" => "VS Code",
             "cursor" => "Cursor",
             "gnome-terminal-server" or "gnome-terminal" or "org.gnome.terminal" or "kgx" or "org.gnome.console" or "ptyxis" or "org.gnome.ptyxis" => "Terminal",
             "kitty" => "kitty",
@@ -297,7 +300,8 @@ public sealed class ActivityRecorder : IDisposable
             "obsidian" => "Obsidian",
             "thunderbird" or "thunderbird-esr" => "Thunderbird",
             "org.gnome.nautilus" or "nautilus" => "Files",
-            "zoom" => "Zoom",
+            "zoom" or "zoom.us" => "Zoom",
+            "iterm2" => "iTerm2",
             "spotify" => "Spotify",
             "telegramdesktop" or "telegram-desktop" or "org.telegram.desktop" => "Telegram",
             "" => "Unknown",

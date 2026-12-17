@@ -1,0 +1,71 @@
+# Builds, tests and installs YAPA 2 on a real Mac, then starts it and takes a screenshot.
+# Manual only (macOS minutes are scarce): gh workflow run macos.yml --ref macos
+name: macOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-latest   # Apple Silicon
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build YAPA.sln -c Release
+
+      - name: Engine tests (platform-free)
+        run: dotnet test YAPA.Shared.Tests -c Release --no-build
+
+      - name: macOS platform tests (Objective-C, libproc, IOKit, AudioToolbox against the real OS)
+        run: dotnet test YAPA.Avalonia.MacTests -c Release --logger "console;verbosity=detailed"
+
+      - name: Install with scripts/install-macos.sh
+        run: scripts/install-macos.sh --no-login
+
+      - name: Start it (isolated profile, silent) and ask it over the CLI
+        run: |
+          export YAPA_HOME="$RUNNER_TEMP/yapa-home"
+          mkdir -p "$YAPA_HOME/config"
+          echo '{"PomodoroEngine":{"Volume":0.0},"Ambience":{"Volume":0.0,"TickVolume":0.0}}' > "$YAPA_HOME/config/settings.json"
+          "$HOME/Applications/YAPA 2.app/Contents/MacOS/YAPA.Avalonia" > "$RUNNER_TEMP/yapa-stdout.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if "$HOME/.local/bin/yapa2" --status --json > "$RUNNER_TEMP/status.json" 2>/dev/null && ! grep -q '"running":false' "$RUNNER_TEMP/status.json"; then break; fi
+            sleep 1
+          done
+          echo "status:"; cat "$RUNNER_TEMP/status.json"; echo
+          grep -q '"running":false' "$RUNNER_TEMP/status.json" && { echo "YAPA did not come up"; cat "$RUNNER_TEMP/yapa-stdout.log"; exit 1; }
+          sleep 3
+          mkdir -p shots
+          screencapture -x shots/1-started.png || true
+          "$HOME/.local/bin/yapa2" --start
+          sleep 4
+          "$HOME/.local/bin/yapa2" --status --json | tee "$RUNNER_TEMP/status-running.json"
+          grep -q '"phase":"Work"' "$RUNNER_TEMP/status-running.json"
+          screencapture -x shots/2-running.png || true
+          "$HOME/.local/bin/yapa2" --settings --json > shots/settings.json
+          "$HOME/.local/bin/yapa2" --quit
+          sleep 3
+          ! pgrep -x YAPA.Avalonia
+          cp "$RUNNER_TEMP/yapa-stdout.log" shots/ || true
+          find "$YAPA_HOME" -name '*.log' -exec cp {} shots/ \; || true
+
+      - name: Zip the app
+        if: always()
+        run: ditto -c -k --keepParent "$HOME/Applications/YAPA 2.app" "YAPA-2-macos-arm64.zip" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yapa2-macos
+          path: |
+            shots/
+            YAPA-2-macos-arm64.zip

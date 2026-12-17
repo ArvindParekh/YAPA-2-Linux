@@ -28,6 +28,7 @@ public static class ClockFormat
     private static bool Detect()
     {
         var fromLocale = CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern.Contains('H');
+        if (OperatingSystem.IsMacOS()) return MacClock(fromLocale);
         if (!OperatingSystem.IsLinux()) return fromLocale;
         try
         {
@@ -56,6 +57,42 @@ public static class ClockFormat
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
             return fromLocale; // no gsettings at all
+        }
+    }
+
+    /// <summary>
+    /// System Settings → General → Date &amp; Time → "24-hour time" overrides the region's format; it's stored as
+    /// AppleICUForce24HourTime (or AppleICUForce12HourTime) in the global domain, which .NET's culture doesn't read.
+    /// </summary>
+    private static bool MacClock(bool fromLocale)
+    {
+        if (ReadGlobalDefault("AppleICUForce24HourTime") == "1") return true;
+        if (ReadGlobalDefault("AppleICUForce12HourTime") == "1") return false;
+        return fromLocale;
+    }
+
+    private static string? ReadGlobalDefault(string key)
+    {
+        try
+        {
+            var info = new ProcessStartInfo("/usr/bin/defaults") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+            info.ArgumentList.Add("read");
+            info.ArgumentList.Add("-g");
+            info.ArgumentList.Add(key);
+            using var process = Process.Start(info);
+            if (process == null) return null;
+            var output = process.StandardOutput.ReadToEndAsync();
+            if (!process.WaitForExit(1000))
+            {
+                process.Kill();
+                process.WaitForExit();
+                return null;
+            }
+            return process.ExitCode == 0 ? output.Result.Trim() : null; // unset: exit 1
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            return null;
         }
     }
 }

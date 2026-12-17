@@ -24,6 +24,11 @@ public static class WindowShellIntegration
     /// </summary>
     public static void ApplyFloating(Window window, GeneralSettings settings)
     {
+        if (OperatingSystem.IsMacOS())
+        {
+            NativeWindow.ApplyFloating(window, settings.ShowOnAllWorkspaces);
+            return;
+        }
         if (window.TryGetPlatformHandle() is not { HandleDescriptor: "XID" } handle || handle.Handle == IntPtr.Zero) return;
         var xid = handle.Handle;
         X11Window.SuppressCompositorShadow(xid);
@@ -35,6 +40,11 @@ public static class WindowShellIntegration
 
     public static void Apply(Window window, GeneralSettings settings)
     {
+        if (OperatingSystem.IsMacOS())
+        {
+            ApplyMac(window, settings);
+            return;
+        }
         if (window.TryGetPlatformHandle() is not { HandleDescriptor: "XID" } handle) return;
         var xid = handle.Handle;
         if (xid == IntPtr.Zero) return;
@@ -46,5 +56,23 @@ public static class WindowShellIntegration
         X11Window.SetSkipTaskbar(xid, !settings.ShowInTaskbar);
         X11Window.SetOnAllWorkspaces(xid, settings.ShowOnAllWorkspaces);
         Anchor.Value?.Attach(xid, settings.StayOnShowDesktop);
+    }
+
+    /// <summary>
+    /// The timer on macOS: floating when always on top, on every Space if asked, kept by Mission Control
+    /// and Show Desktop when it should stay on the desktop, and the app in the Dock and Cmd+Tab only when
+    /// the timer is meant to be in the taskbar.
+    /// </summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("macos")]
+    private static void ApplyMac(Window window, GeneralSettings settings)
+    {
+        MacOS.MacWindow.SetShowInDock(settings.ShowInTaskbar);
+        var ns = NativeWindow.NSWindowOf(window);
+        if (ns == IntPtr.Zero) return;
+        MacOS.MacWindow.SuppressShadow(ns);
+        MacOS.MacWindow.SetAbove(ns, settings.AlwaysOnTop);
+        MacOS.MacWindow.SetSkipCycle(ns, !settings.ShowInTaskbar);
+        MacOS.MacWindow.SetOnAllSpaces(ns, settings.ShowOnAllWorkspaces);
+        MacOS.MacWindow.SetStationary(ns, settings.StayOnShowDesktop);
     }
 }

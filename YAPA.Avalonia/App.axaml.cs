@@ -40,6 +40,8 @@ public partial class App : Application
         // must not end the app; AppNavigator.Quit shuts down explicitly.
         desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
+        if (OperatingSystem.IsMacOS()) YAPA.Avalonia.Platform.MacOS.MacApp.PreventAppNap();
+
         // Effects hang off engine transitions; resolve them before anything can start the timer.
         bs.StartEffects();
         _ = YAPA.Avalonia.Platform.Linux.DBus.ShellBridge.Shared?.LogStatusAsync();
@@ -53,6 +55,12 @@ public partial class App : Application
 
         navigator.EnsureTimer();
         navigator.TimerShowingChanged += tray.SetTimerVisible;
+        // macOS: clicking YAPA in the Dock or Finder, or opening the app again, asks the running one to show itself.
+        if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
+            activatable.Activated += (_, e) =>
+            {
+                if (e.Kind == ActivationKind.Reopen) navigator.ShowTimer();
+            };
         navigator.Quitting += snapshots.Save;
         navigator.Quitting += tray.Freeze;
         // A conversation's Claude Code process must not outlive the app.

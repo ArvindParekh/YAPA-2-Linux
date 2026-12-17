@@ -11,6 +11,7 @@ developed Linux-first (GNOME on X11 is the reference desktop).
 | `YAPA.Shared/` | Platform-free core: pomodoro engine, settings store, contracts, statistics. No Avalonia references. |
 | `YAPA.Avalonia/` | The app: windows, view-models, settings UI, platform integration. |
 | `YAPA.Avalonia/Platform/` | OS integration. `Platform/Linux/` holds X11, PulseAudio, D-Bus code. Everything there must degrade to a no-op off Linux or when the service is missing. |
+| `YAPA.Avalonia/Platform/MacOS/`, `Audio/CoreAudio/` | The macOS side of the same seams (AppKit, UserNotifications, AX, IOKit, libproc, AudioQueue through the Objective-C runtime). See `docs/macos.md`; tested on a Mac by `YAPA.Avalonia.MacTests` and `.github/workflows/macos.yml`. |
 | `YAPA.Avalonia/Audio/` | Sound cues + background music. |
 | `YAPA.Shared.Tests/`, `YAPA.Avalonia.Tests/` | MSTest + NSubstitute. |
 | `packaging/` | Desktop entry, install/uninstall scripts. |

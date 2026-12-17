@@ -38,10 +38,15 @@ public static class DesktopSources
 {
     public static IActiveWindowSource? ActiveWindow()
     {
+        if (OperatingSystem.IsMacOS()) return MacOS.MacActiveWindow.TryCreate();
         if (X11ActiveWindow.TryCreate() is { } x11) return x11;
         return ShellBridge.Shared is { } bridge ? new ShellWindowSource(bridge) : null;
     }
 
+    /// <remarks>
+    /// None on macOS: a press anywhere outside YAPA's window makes another window key, and the panels that
+    /// ask for this already close when they stop being the key window.
+    /// </remarks>
     public static IPointerWatch? PointerWatch()
     {
         if (X11Session.IsX11Desktop) return X11PointerWatch.TryCreate();
@@ -57,6 +62,7 @@ public static class DesktopSources
     /// </summary>
     public static PixelPoint? Pointer()
     {
+        if (OperatingSystem.IsMacOS()) return MacOS.MacPointer.Read();
         if (ShellBridge.Shared is not { } bridge) return X11PointerLocator.Shared?.Read();
         var now = Environment.TickCount64;
         if (now - Interlocked.Read(ref _pointerAsked) > 80)

@@ -8,7 +8,6 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using YAPA.Avalonia.Platform;
-using YAPA.Avalonia.Platform.Linux.X11;
 using YAPA.Avalonia.Specifics;
 
 namespace YAPA.Avalonia.Windows;
@@ -163,12 +162,11 @@ public partial class NotificationBubble : Window
     /// <summary>Clicks in the transparent margin around the card go through to the desktop.</summary>
     private void UpdateInputRegion()
     {
-        if (TryGetPlatformHandle() is not { HandleDescriptor: "XID" } handle || handle.Handle == IntPtr.Zero) return;
         var b = Card.Bounds;
         if (b.Width <= 0) return;
         var s = RenderScaling;
         var origin = Card.TranslatePoint(new Point(0, 0), this) ?? new Point(0, 0);
-        X11Window.SetInputRegion(handle.Handle,
+        YAPA.Avalonia.Platform.NativeWindow.SetInputRegion(this,
             ((int)(origin.X * s), (int)(origin.Y * s), (int)Math.Ceiling(b.Width * s), (int)Math.Ceiling(b.Height * s)));
     }
 

@@ -57,6 +57,10 @@ public static class AppPaths
         }
 
         var runtime = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR");
+        // macOS has no XDG runtime dir; its per-user temporary folder (/var/folders/…/T, readable by the
+        // user only) is the nearest thing, and the one the CLI and the other apps agree on.
+        if (string.IsNullOrWhiteSpace(runtime) && OperatingSystem.IsMacOS())
+            runtime = Environment.GetEnvironmentVariable("TMPDIR");
         RuntimeDirectory = !string.IsNullOrWhiteSpace(runtime) && Path.IsPathRooted(runtime) && Directory.Exists(runtime)
             // One folder per profile, so an isolated instance never shares the real one's.
             ? Path.Combine(runtime, IsIsolated ? "YAPA2-" + ShortHash(ConfigDirectory) : "YAPA2")

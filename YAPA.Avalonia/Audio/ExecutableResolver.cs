@@ -72,6 +72,9 @@ internal sealed class ExecutableResolver
         dirs.Add("/usr/local/bin");
         dirs.Add("/bin");
         dirs.Add("/home/linuxbrew/.linuxbrew/bin");
+        // Homebrew on Apple Silicon (ffmpeg, git, node for claude): an app opened from the Dock or Finder
+        // gets launchd's bare PATH, which doesn't include it.
+        if (OperatingSystem.IsMacOS()) dirs.Add("/opt/homebrew/bin");
         if (!string.IsNullOrEmpty(homeDirectory))
         {
             dirs.Add(Path.Combine(homeDirectory, ".local", "bin"));

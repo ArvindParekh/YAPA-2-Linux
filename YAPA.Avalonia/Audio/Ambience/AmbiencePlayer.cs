@@ -99,7 +99,11 @@ public sealed class AmbiencePlayer : IAmbiencePlayer
     {
         if (AudioFactory.Silenced) return new NullAmbiencePlayer();
         Func<ICueOutputStream?>? open = null;
-        if (PulseSimpleNative.TryLoad(out _))
+        if (OperatingSystem.IsMacOS())
+        {
+            open = OpenCoreAudio;
+        }
+        else if (PulseSimpleNative.TryLoad(out _))
         {
             open = () =>
             {
@@ -114,9 +118,17 @@ public sealed class AmbiencePlayer : IAmbiencePlayer
         return new AmbiencePlayer(filePlayer, open, openRecording: recording);
     }
 
+    [System.Runtime.Versioning.SupportedOSPlatform("macos")]
+    private static ICueOutputStream? OpenCoreAudio()
+    {
+        var stream = CoreAudio.AudioQueueStream.TryOpen(SampleRate, Channels, StreamBuffer, out var error);
+        if (stream == null) AudioLog.Once("ambience-open:" + error, $"ambience stream failed to open: {error}");
+        return stream;
+    }
+
     private bool UsingFallback => _noStream || DateTime.UtcNow < _streamRetryAt;
 
-    public string BackendDescription => UsingFallback ? "media player (looped recording)" : AudioFactory.InProcessBackendName;
+    public string BackendDescription => UsingFallback ? "media player (looped recording)" : AudioFactory.StreamBackendName;
 
     public void Play(AmbienceMix mix, TickAnchor? ticks, WindDown? windDown = null)
     {

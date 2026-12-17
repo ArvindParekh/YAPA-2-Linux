@@ -10,6 +10,8 @@ public static class DesktopIntegration
 {
     public static IDesktopNotifier CreateNotifier()
     {
+        if (OperatingSystem.IsMacOS())
+            return new MacOS.MacNotifier();
         if (!OperatingSystem.IsLinux())
             return new NullDesktopNotifier();
 
@@ -24,6 +26,8 @@ public static class DesktopIntegration
 
     public static ISessionMonitor CreateSessionMonitor()
     {
+        if (OperatingSystem.IsMacOS())
+            return new MacOS.MacSessionMonitor();
         if (!OperatingSystem.IsLinux())
             return new NullSessionMonitor();
 
